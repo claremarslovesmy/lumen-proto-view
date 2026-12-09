@@ -118,7 +118,7 @@ body.sheet-open .note,body.sheet-open .check{display:none}
 .fold{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}.fold summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--brand);cursor:pointer;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold[open] summary{color:var(--ink)}
 .fold textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:15px "Noto Sans KR",system-ui,sans-serif;background:var(--card);color:var(--ink)}
 .dist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dist span{background:var(--app);border-radius:10px;padding:6px 10px;font-size:14px}
-.slip{border:1.5px dashed var(--faint);border-radius:12px;padding:12px 14px;margin-top:10px;break-inside:avoid}
+.slip{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;break-inside:avoid}
 /* C4-R2-8 [SYS] 기록 시트: 하단 고정 저장+요약, 바꾼 줄 좌측 강조선 */
 .recfoot{position:sticky;bottom:-30px;background:var(--card);margin:12px -18px -30px;padding:8px 18px 18px;border-top:1px solid var(--line);z-index:2}
 .recfoot .sub{margin:0 0 6px;font-size:13px}
@@ -680,7 +680,7 @@ button.crow:focus-visible{outline:3px solid #2f6fb3;outline-offset:2px}
 .st-ok,.st-done,.lr-v.st-ok,.lrow .lr-v.st-ok,.lrow .lr-t .st-ok,.hws-ok{color:var(--c-done)}
 .st-warn,.st-alert,.st-cau,.lr-v.st-warn,.lr-v.st-alert,.lrow .lr-v.st-warn,.lrow .lr-t .st-warn,.lrow .lr-t .st-alert,.lrow .lr-t span.st-alert,.lrow .lr-t span.st-warn,.nums b.st-alert,.sum.bad b,.hws-pt{color:var(--c-cau)}
 .st-mute,.lr-v.st-mute,.lrow .lr-v.st-mute,.hws,.hws-ms{color:var(--c-neu)}
-.st-ovl,.lrow .lr-t span.st-ovl,.lr-v.st-ovl,.ovl,.hl1 .warn,.mkno,.ovk{color:var(--c-ovl)}
+.st-ovl,.lrow .lr-t span.st-ovl,.lr-v.st-ovl,.ovl,.mkno,.ovk{color:var(--c-ovl)}
 .lr-v.st-now,.lr-v.st-now2{color:var(--c-neu)}
 .lrow .lr-v,.crow .cv,.lr-v{font-size:14px;font-weight:600;color:var(--c-neu)}
 .lr-v.act{color:var(--ink)}
@@ -794,7 +794,7 @@ button,.lrow,.crow{transition:filter .1s}
 #scr .st-ok,#scr .st-done,#scr .hws-ok{color:var(--c-done)}
 #scr .st-warn,#scr .st-alert,#scr .st-cau,#scr .hws-pt{color:var(--c-cau)}
 #scr .st-mute,#scr .hws,#scr .hws-ms{color:var(--c-neu)}
-#scr .st-ovl,#scr .mkno,#scr .hl1 .warn{color:var(--c-ovl)}
+#scr .st-ovl,#scr .mkno{color:var(--c-ovl)}
 #scr .lr-v.st-now,#scr .lr-v:not([class*=st-]){color:var(--c-neu)}
 #scr .lr-v.act{color:var(--ink)}
 /* 성장 '지금·목표' 표식: 주황 → 중립 */
@@ -849,6 +849,26 @@ button,.lrow,.crow{transition:filter .1s}
 .fold summary.fsum>span,.frow>span{flex:1;text-align:left}.fold summary.fsum>svg:last-child{color:var(--sub);transition:transform .15s}.fold[open] summary.fsum>svg:last-child{transform:rotate(180deg)}
 .frow{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;min-height:44px;font:600 var(--fs2) var(--font);color:var(--ink);cursor:pointer}.frow:focus-visible{outline:3px solid #2f6fb3;outline-offset:2px}
 #rec input:not([type=radio]):not([type=checkbox]):not([type=hidden]),#rec textarea,#rec select{border:1.5px solid var(--line);background:var(--card)}#rec input:not([type=radio]):not([type=checkbox]):focus,#rec textarea:focus,#rec select:focus{border-color:var(--ink);background:var(--card);outline:0;box-shadow:none}
+/* C9-10·11 R-17: 시트가 열리면 시트·딤이 모든 배경 요소 위, 헤더 아바타도 딤 아래 */
+.sheet{z-index:30}.toast{z-index:40}.pushbar{z-index:41}
+body.sheet-open .top .avbtn[data-menu]{z-index:auto}
+/* C9-12 R-19: 탭 첫 화면 큰 제목 위 여백 16 */
+.top{padding-top:16px}
+/* C9-52: 인쇄 안내 코드는 따로 한 줄 */
+.slip .num{font-size:24px;font-weight:700;letter-spacing:.12em}
+/* C9-13: 헤드라인은 검정 1색 */
+.hl1 .warn,#scr .hl1 .warn{color:var(--ink)}
+/* C9-18 R-20: 시간 칩 2열 고정 폭·날짜 세그먼트 한 줄·비활성 칩 대비 */
+.tgs.g2 .tg{height:auto;min-height:48px;padding:6px 10px;text-align:center;line-height:1.3}
+#g_dc{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px}#g_dc .tg{padding:0 2px;font-size:13px;justify-content:center;white-space:nowrap}
+.tg:has(input:disabled),.tg.off{color:#8B95A1}
+.u-fs13{font-size:13px}
+/* C9-43 R-18: 계단 라벨 13px 이상 */
+.ladder li,.ladder li em{font-size:13px}.ladder{gap:3px}
+.chart text{font-size:13px}
+/* C9-44 R-21: 되돌리기 터치 영역은 44 유지, 토스트는 1줄 높이 */
+#scr .toast .toast-undo{margin-top:-12px;margin-bottom:-12px}
+.card.khw .big3 .kmain.k2:not([aria-pressed=true]){background:var(--track);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -858,7 +878,7 @@ button,.lrow,.crow{transition:filter .1s}
 <script>
 {
 /* ================= 기본 도구 ================= */
-const BUILD={ver:'v9.3',score:null}; /* 회차마다 갱신 */
+const BUILD={ver:'v9.4',score:null}; /* 회차마다 갱신 */
 /* 개발 모드: 주소에 dev 표시가 있을 때만 시제품 초기화 메뉴 노출(출시 빌드 숨김). 카톡 인앱 브라우저 대비 try/catch */
 const DEV=(()=>{try{return /[?&]dev\b/.test(location.search)}catch(e){return false}})();
 const ACT={}; /* 화면 모듈이 data-act 버튼 동작을 등록하는 곳 */
@@ -948,8 +968,8 @@ Object.values(ST).forEach(s=>{const T=TPL[CLS[s.cls].tpl],r=rng(hsh(s.id)),m=s.k
  HW[s.id]=[];for(let w=0,on='2026-03-02';on<=TODAY;w++,on=addD(on,7)){if(on<s.since)continue;const n=T.hw<1?(w%2?1:0):T.hw+(r()<.2?1:0);HW[s.id].push({on,n,a:Math.round(n*(.75+r()*.25)),k:Math.round(n*Math.min(1,.4+w*.015+r()*.2))})}
  const sk=T.skills,k=sk[Math.floor(r()*sk.length)];
  if(s.kid||r()<.7){const d1=addD(TODAY,-40-Math.round(r()*30)),d2=addD(TODAY,-Math.round(2+r()*14));
-  OBS.push({s:s.id,skill:k,on:d1,res:'with_help',task:'수업 과제',diff:'기본',help:'선생님 시범',text:`${k} — 시범을 보고 해냄`});
-  if(s.kid||r()<.6)OBS.push({s:s.id,skill:k,on:d2,res:r()<.7||s.kid?'alone':'with_help',task:'수업 과제',diff:'기본',help:'없음',text:`${k} — 혼자 해냄`})}
+  OBS.push({s:s.id,skill:k,on:d1,res:'with_help',task:'수업 과제',diff:'기본',help:'선생님 시범',text:`${k}, 시범을 보고 해냄`});
+  if(s.kid||r()<.6)OBS.push({s:s.id,skill:k,on:d2,res:r()<.7||s.kid?'alone':'with_help',task:'수업 과제',diff:'기본',help:'없음',text:`${k}, 혼자 해냄`})}
  NP.push({id:nid(),cls:s.cls,s:s.id,skill:sk[(sk.indexOf(k)+1)%sk.length],text:`${sk[(sk.indexOf(k)+1)%sk.length]} 한 번 더 해보기`,help:'시범',status:'open'});
 });
 /* 지우는 실제 사례처럼 다듬은 관찰 */
@@ -1225,10 +1245,10 @@ const wkBar=(x,fam)=>`<span style="display:flex;align-items:center;gap:2px"><i s
 /* ================= 화면: 과목 상세 (탭 3개: 요약 / 기록 / 선생님) ================= */
 /* R-16 빈 상태 1종(공용, 교사·원장 화면도 사용): 아이콘 40 + 한 문장 + 행동 1개(선택) */
 const emptyBox=(icon,text,act)=>`<div class="empty1" role="status">${ic(icon,40)}<p>${text}</p>${act||''}</div>`;
-const SEGS=['요약','기록','선생님'],SEGL={'선생님':'상담·메모'};/* C8-22: 보이는 이름만 바꿈(data-seg 값 유지) */
+const SEGS=['요약','기록','선생님'],SEGL={'선생님':'상담'};/* C8-22: 보이는 이름만 바꿈(data-seg 값 유지) */
 /* 예전 탭 이름(개요·교재·성적·숙제·선생님 확인·상담)으로 들어와도 새 3탭으로 맞춤 */
 const segOf=v=>({'교재':'기록','성적':'기록','숙제':'기록','선생님 확인':'선생님','상담':'선생님'})[v]||(SEGS.includes(v)?v:'요약');
-const npBox0=(s,np)=>`<div class="npbox"><span>다음 연습</span><b>${esc(np?np.text:'—')}</b></div>`;
+const npBox0=(s,np)=>`<div class="npbox"><span>다음 연습</span><b>${esc(np?np.text:'아직 없어요')}</b></div>`;
 /* C6-B3 [UI] R3-3: 노랑 '다음 연습' 면 → 인용 1줄, 단계 3칸·과목색 구간 막대 → 지금 위치 글자 + 지금 교재 1개만 얇은 회색 줄, 교재 목록 → .clist>.crow */
 /* C8-10 [UI] 다음 연습 한 출처: 열린 것 전부(개인 먼저), 둘 이상이면 '개인/반 공통' 라벨 — 과목·과목 목록·아이 화면 공용 */
 const npList=s=>NP.filter(p=>p.s===s&&p.status==='open').sort((a,b)=>(a.skill==='반 공통')-(b.skill==='반 공통'));
@@ -1311,9 +1331,9 @@ SHEETS.schgdel=()=>{const x=SCHG.find(y=>y.id===S.schgQ);if(!x||x.void)return '<
 function lvLadder(s){const lv=lvOf(s);if(!lv||lv.fresh||!lv.steps||lv.steps.length<2)return '';const n=lv.steps.length;
  return `<ol class="ladder" style="--c:${colOf(s)};--n:${n}" aria-label="${n}단계 중 지금 ${lv.cur+1}단계 ${esc(nowTxt(s))}, 목표 ${esc(lv.steps[lv.target])}">${lv.steps.map((t,i)=>`<li class="${i<lv.cur?'done':i===lv.cur?'cur':''}${i===lv.target?' tg':''}" style="--i:${i}"><em>${i===lv.cur?'지금':i===lv.target?'목표':''}</em><i></i><span>${esc(i===lv.cur?nowTxt(s):t)}</span></li>`).join('')}</ol>`}/* C9-21: 지금 칸은 실제 위치 이름 */
 /* ===== C7-B1 [UI] R1-4 설치 없는 열람 링크 복사(보호자 과목 화면) — 링크 발급·만료는 SYS viewLink(sid) → {url,until} ===== */
-ACT.viewCopy=d=>{need(can(S.who,'view',d.s));const v=typeof viewLink==='function'?viewLink(d.s):null;if(!v){S.toast='지금은 링크를 만들 수 없어요. 잠시 후 다시 해 주세요';return}
+ACT.viewCopy=d=>{need(can(S.who,'view',d.s));const v=typeof viewLink==='function'?viewLink(d.s):null;if(!v){S.toast='링크를 만들지 못했어요';return}
  const url=typeof v==='string'?v:v.url,until=typeof v==='object'&&v.until;try{navigator.clipboard.writeText(url).catch(()=>{})}catch(_){}
- S.toast=`${acOf(d.s).name} 기록만 보는 링크를 복사했어요${until?` · ${md(until)}까지 열려요`:''}`};
+ S.toast='열람 링크를 복사했어요'};
 /* ===== C7-B2 [UI] R2-13 기록 시트 숙제 마감 '직접': OS 날짜칸 대신 날짜 버튼(내일~10일) → f_due·요일 표시 ===== */
 document.addEventListener('change',e=>{const t=e.target;if(t.name!=='f_duep'||!$('f_due'))return;$('f_due').value=t.value;const w=$('f_dow'),c=$('f_cls'),nx=c&&typeof nextCls==='function'?nextCls(c.value,TODAY):'';if(w)w.textContent=`${md(t.value)}(${dow(t.value)})`+(t.value===nx?' · 다음 수업':'')});
 
@@ -1416,7 +1436,9 @@ const unread=()=>needN();
 /* C5-R2-7 알림 화면 상단: 알림장 안 읽음 형제별·같은 반 공유 나눔(famUn, 보호자 홈에서 옮김) */
 function notiFam(){if(typeof famUn!=='function'||GUARD.cur.kids.length<2)return '';const k=S.nk||S.kid,n=needOf([k]).un.length,f=famUn(k);if(!n&&!f)return '';
  return `<p class="sub" id="notifam">확인 전 알림장 · ${esc(KIDS[k].name)} ${n}개${f}</p>`}
-function notiPage(){return notiPage0()+`<p class="blk-p" id="notich">알림은 앱 안과 휴대폰 푸시로만 와요 · 문자·알림톡 같은 유료 발송은 없어요</p>`}
+function notiPage(){return notiPage0()}
+/* C9-46: 알림 정책 문구는 화면 맨 아래 대신 메뉴 '알림 안내'로 */
+SHEETS.notiinfo=()=>`<p class="t1">알림 안내</p><p class="sub">알림은 앱 안과 휴대폰 푸시로만 와요.</p><p class="sub">문자나 알림톡 같은 유료 발송은 없어요.</p><div class="cfm"><button class="btn pri" data-close="1">확인</button></div>`
 function notiPage0(){const L=notis().filter(n=>!S.nk||n.k===S.nk),nw=S.nNew||new Set();
  /* C6-B4: 색 점·'새' 배지·인라인 style 제거 → 안 읽음 줄 .ev.unread, 응답 필요 줄 .ev.need, 상태는 글자(.st-mute) */
  return `<div class="nbar"><div class="chips">${[['','전체'],...GUARD.cur.kids.map(x=>[x,KIDS[x].name])].map(([k,n])=>`<button data-nk="${k}" aria-pressed="${(S.nk||'')===k}">${esc(n)}</button>`).join('')}</div><button class="read" data-notiall>모두 읽음</button></div>${notiFam()}`+
@@ -1440,8 +1462,8 @@ function feedHtml(es,limit){const L=sesShown(es).sort((a,b)=>b.on.localeCompare(
 ACT.notiNb=()=>{S.nbOpen=!S.nbOpen};
 ACT.notiGo=d=>{const n=notis().find(x=>x.key===d.key);if(!n)return;
  if(n.go==='links'){S.stack=[];S.sheet='links';return}
- if(n.go==='absok'){need(ABS.has(n.ak)&&GUARD.cur.kids.includes(ST[n.ak.split('|')[1]].kid));ABSOK.add(n.ak);S.toast='확인했어요. 아이 화면에도 결석으로 보여요';return} /* C8-09 */ /* C8-08: 학원이 등록한 우리 아이 → 연결 확인 시트 */
- if(n.go==='wait'){S.nOpen=S.nOpen===n.key?null:n.key;S.toast=n.t.startsWith('학원 연결 요청')?'학원이 승인하면 알려드려요':n.d.split(' · ').slice(1).join(' · ');return}
+ if(n.go==='absok'){need(ABS.has(n.ak)&&GUARD.cur.kids.includes(ST[n.ak.split('|')[1]].kid));ABSOK.add(n.ak);S.toast='결석을 확인했어요';return} /* C8-09 */ /* C8-08: 학원이 등록한 우리 아이 → 연결 확인 시트 */
+ if(n.go==='wait'){S.nOpen=S.nOpen===n.key?null:n.key;S.toast=n.t.startsWith('학원 연결 요청')?'학원이 승인하면 알려드려요':'학원이 확인하면 알려드려요';return}
  S.kid=n.k;S.fam=false;S.stack=[];S.cf=null;S.gsub=null;
  if(n.go==='today')S.tab=0;
  else if(n.go==='cal'){S.tab=1;S.day=n.day}
@@ -1473,12 +1495,12 @@ const STORE_KEY='proto.v2'+(SEED_BIG?'.big':''),STORE_VER=2;
 const _fill=(dst,src)=>{if(!src)return;if(Array.isArray(dst)){dst.length=0;dst.push(...src)}else{Object.keys(dst).forEach(k=>delete dst[k]);Object.assign(dst,src)}};
 const _fillSet=(dst,arr)=>{if(!arr)return;dst.clear();arr.forEach(x=>dst.add(x))};
 function save(){if(S.noSave)return true;try{localStorage.setItem(STORE_KEY,JSON.stringify({v:STORE_VER,seq,COMP,SES,OBS,NP,ST,KIDS,GU,CLS,SLOT,INV,SCHG,CONS,REM,ACCT,STAFF,SREQ,LREQ,GINV,EXT,VLINK,HELD,ABS:[...ABS],ABSOK:[...ABSOK],NSEEN:[...NSEEN],READ:[...READ]}));S.saveFail=false;return true}
- catch(e){S.saveFail=true;S.toast='저장하지 못했어요 · 다시 시도해 주세요';return false}}
+ catch(e){S.saveFail=true;S.toast='저장하지 못했어요';return false}}
 function load(){let raw=null;try{raw=localStorage.getItem(STORE_KEY)}catch(e){return}if(!raw)return;
  try{const o=JSON.parse(raw);if(!o||o.v!==STORE_VER)return;seq=o.seq||seq;
   [[COMP,o.COMP],[SES,o.SES],[OBS,o.OBS],[NP,o.NP],[ST,o.ST],[KIDS,o.KIDS],[GU,o.GU],[CLS,o.CLS],[SLOT,o.SLOT],[INV,o.INV],[SCHG,o.SCHG],[CONS,o.CONS],[REM,o.REM],[ACCT,o.ACCT],[STAFF,o.STAFF],[SREQ,o.SREQ],[LREQ,o.LREQ],[GINV,o.GINV],[EXT,o.EXT],[VLINK,o.VLINK],[HELD,o.HELD]].forEach(([d,s])=>_fill(d,s));
   _fillSet(ABS,o.ABS);_fillSet(ABSOK,o.ABSOK);_fillSet(NSEEN,o.NSEEN);_fillSet(READ,o.READ);Object.keys(ST).forEach(k=>{HW[k]=HW[k]||[]})}
- catch(e){S.toast='저장된 내용을 읽지 못해 처음 상태로 보여요'}}
+ catch(e){S.toast='저장된 내용을 못 읽었어요'}}
 ACT.resetData=()=>{if(!DEV)throw new Error('개발 모드에서만 초기화할 수 있어요');S.noSave=true;try{localStorage.removeItem(STORE_KEY)}catch(e){}try{history.replaceState(null,'')}catch(e){}location.reload()};
 
 /* 학기 리포트 데이터: reportOf(kid,from,to) → 학원별 섹션(합계·과목 간 비교 없음). 변화는 같은 기능 근거 2건 이상 + 도움→혼자일 때만 grow */
@@ -1516,7 +1538,7 @@ function schgNotis(es){const L=[];SCHG.filter(x=>x.on>=TODAY).forEach(x=>es.filt
 function c5Notis(es){const L=[],inS=sesFor;
  SES.filter(x=>x.prevHw&&es.some(s=>inS(s,x))).forEach(x=>es.filter(s=>inS(s,x)).forEach(s=>L.push({on:x.hwAt||TODAY,k:ST[s].kid,c:colOf(s),t:x.hwDel?'숙제 취소':'숙제 변경',d:`${KIDS[ST[s].kid].name} · ${acOf(s).label} ${hwChgTxt(x)}${x.hwDel?' · 체크하지 않아도 돼요':` (${md(hwDue(x))}까지)`}`,go:'today'})));
  NP.filter(p=>p.src==='consult'&&es.includes(p.s)).forEach(p=>{const o=promiseOf(p.s,p),nm=KIDS[ST[p.s].kid].name;if(!o)return;
-  if(o.done)L.push({on:p.doneOn,k:ST[p.s].kid,c:colOf(p.s),t:'상담 약속 확인',d:`${nm} · ${acOf(p.s).label} ${p.text} — ${o.resTxt}`,go:'growth'});
+  if(o.done)L.push({on:p.doneOn,k:ST[p.s].kid,c:colOf(p.s),t:'상담 약속 확인',d:`${nm} · ${acOf(p.s).label} ${p.text}, ${o.resTxt}`,go:'growth'});
   else if(o.carried&&!o.extra&&!SCHG.some(x=>x.mk&&x.status==='pick'&&!x.void&&x.sids.includes(p.s)))L.push({on:TODAY,k:ST[p.s].kid,c:colOf(p.s),t:'상담 약속 이어짐',d:`${nm} · ${acOf(p.s).label} ${o.parent}`,go:'today'})});
  return L}
 /* 숙제 교체 문구: 아이 '24쪽 대신 26쪽' */
@@ -1557,7 +1579,7 @@ function mkAltReq(id,note){const x=SCHG.find(y=>y.id===id);need(x&&x.mk&&!x.void
 const mkAlts=u=>SCHG.filter(x=>x.mk&&x.alt&&!x.void&&x.status==='pick'&&CLS[x.cls]&&CLS[x.cls].t===u);
 function mkPicks(ks){ks=ks||GUARD.cur.kids;const fam=GU[guOf(ks[0])]?GU[guOf(ks[0])].kids:ks;return SCHG.filter(x=>x.mk&&x.status==='pick'&&!x.void&&x.sids.some(s=>ST[s]&&ks.includes(ST[s].kid)&&ST[s].link==='active')).map(x=>{const s=x.sids[0];
  return {x,s,k:ST[s].kid,cands:x.cands.map((c,i)=>{const cl=famClash(fam,c.on,c.s,c.e,CLS[x.cls].ac);return {i,...c,clash:cl,ok:!cl.length,txt:`${md(c.on)}(${dow(c.on)}) ${c.s}~${c.e}`}})}})}
-ACT.mkPick=d=>{const x=SCHG.find(y=>y.id===d.id);need(x&&x.mk&&x.status==='pick'&&S.who&&S.who.role==='parent'&&x.sids.some(s=>can(S.who,'view',s)));const c=x.cands[+d.i];need(c,'후보를 골라 주세요');Object.assign(x,{on:c.on,s:c.s,e:c.e,status:'fixed',picked:TODAY,pby:'parent'});S.toast=`보강 시간을 ${md(c.on)}(${dow(c.on)}) ${josa(c.s,'로')} 정했어요. 학원에는 고른 시간만 가요.`};
+ACT.mkPick=d=>{const x=SCHG.find(y=>y.id===d.id);need(x&&x.mk&&x.status==='pick'&&S.who&&S.who.role==='parent'&&x.sids.some(s=>can(S.who,'view',s)));const c=x.cands[+d.i];need(c,'후보를 골라 주세요');Object.assign(x,{on:c.on,s:c.s,e:c.e,status:'fixed',picked:TODAY,pby:'parent'});S.toast=`보강 시간을 ${md(c.on)}(${dow(c.on)})로 정했어요`};
 /* 학원 쪽 보강 표시: 고르는 중이면 '보호자가 고르는 중'(후보는 학원이 낸 것만), 확정이면 고른 시간만 */
 /* C8 추가 C8-05: 보호자가 '다른 시간 요청'을 보냈으면 학원 쪽 모든 줄이 그 상태 + 보호자가 적은 가능한 때 */
 const mkAltLine=x=>x.alt?`보호자가 다른 시간을 요청했어요${x.alt.note?` · 가능한 때 ${x.alt.note}`:''}`:'';
@@ -1585,7 +1607,7 @@ const kidClashTxt=s=>{const d=kidClash(s);return d?`${dow(d)} 수업 시간에 �
 const _ovId=a=>a.consult?'c:'+a.sid+'@'+a.s:a.ext?'x:'+a.id:a.extra?'m:'+a.sid+'@'+a.s:'l:'+a.sid+'@'+a.s; /* 정규 수업·시간만 학원은 요일 반복이라 날짜 없이 */
 const ovKey=(a,b,date)=>{const once=a.consult||b.consult||a.extra||b.extra||a.move||b.move;return (once?date+'|':'')+[_ovId(a),_ovId(b)].sort().join('~')};
 const ovAcked=(a,b,date)=>{const g=GU[S.who&&S.who.role==='parent'?S.who.id:'']||{};return (g.ovAck||[]).includes(ovKey(a,b,date))};
-ACT.ovAck=d=>{need(S.who&&S.who.role==='parent');const g=GU[S.who.id];(g.ovAck=g.ovAck||[]).includes(d.k)||g.ovAck.push(d.k);S.toast='확인했어요 · 같은 겹침은 다시 경고하지 않아요'};
+ACT.ovAck=d=>{need(S.who&&S.who.role==='parent');const g=GU[S.who.id];(g.ovAck=g.ovAck||[]).includes(d.k)||g.ovAck.push(d.k);S.toast='확인했어요'};
 
 /* ===== R1-4 설치 없는 열람 링크: #view=토큰 → 그 아이·그 학원 최근 기록만(읽기 전용, 14일 만료) ===== */
 const VLINK={}; /* token → {s,until,by,role,kid,at,off} */
@@ -1593,7 +1615,7 @@ const VLINK={}; /* token → {s,until,by,role,kid,at,off} */
 const vlLive=v=>{const st=v&&ST[v.s];if(!st||v.off||st.left||v.until<TODAY)return false;if(v.kid&&st.kid!==v.kid)return false;if(v.role==='parent')return st.link==='active'&&!!GU[v.by]&&GU[v.by].kids.includes(st.kid);return v.kid?st.link==='active':true};
 const vlMine=()=>Object.entries(VLINK).filter(([,v])=>S.who&&v.by===S.who.id&&vlLive(v)).map(([t,v])=>({t,...v}));
 const vlKill=s=>Object.values(VLINK).forEach(v=>{if(v.s===s)v.off=TODAY});
-ACT.vlOff=d=>{const v=VLINK[d.t];need(v&&S.who&&v.by===S.who.id);v.off=TODAY;S.toast='링크를 껐어요 · 이제 그 주소로는 열리지 않아요'};
+ACT.vlOff=d=>{const v=VLINK[d.t];need(v&&S.who&&v.by===S.who.id);v.off=TODAY;S.toast='링크를 껐어요'};
 function viewLink(s){need(S.who&&ST[s]&&(can(S.who,'view',s)&&(S.who.role==='parent'||S.who.role==='teacher'||S.who.role==='owner')));
  const old=Object.keys(VLINK).find(t=>VLINK[t].s===s&&VLINK[t].by===S.who.id&&vlLive(VLINK[t]));
  const t=old||('v'+(rndCode()+rndCode()).toLowerCase());seq++;/* C9-35: 미연결 원생 링크엔 앱 연결 코드 — 원장이면 그 아이 초대 코드, 교사면(초대 권한 없음) 반 코드 */if(ST[s].link==='none'&&!ST[s].kid){if(can(S.who,'invite',s))invEnsure(s);clsCode(ST[s].cls)}if(!old)VLINK[t]={s,until:addD(TODAY,14),by:S.who.id,role:S.who.role,kid:ST[s].link==='active'?ST[s].kid:null,at:TODAY};
@@ -1675,12 +1697,12 @@ const linkWaits=f=>LREQ.filter(x=>x.fam===(f||(S.who&&S.who.id))&&KIDS[x.k]&&(x.
 /* ---- 보호자: 학원 제안 수락·거절, 학원 연결 요청, 다른 보호자 초대 ---- */
 ACT.sugOk=d=>{need(S.who&&S.who.role==='parent');const f=S.who.id,x=famSug(f).find(y=>y.s===d.s);need(x,'연결할 수 없는 기록이에요');
  const k=d.k&&GU[f].kids.includes(d.k)?d.k:(x.k||kidMake(f,x.name,x.grade).id);linkActive(d.s,k,'tel');const a=Object.keys(ACCT).find(l=>ACCT[l].id===f&&ACCT[l].inv);if(a)delete ACCT[a].inv;
- S.kid=k;S.fam=false;S.stack=[];S.tab=0;S.sheet=null;S.toast=`${KIDS[k].name} · ${x.ac} 연결했어요. 학원 기록이 ${KIDS[k].name} 화면에 모여요.`};
+ S.kid=k;S.fam=false;S.stack=[];S.tab=0;S.sheet=null;S.toast=`${KIDS[k].name} 연결했어요`};
 ACT.sugNo=d=>{need(S.who&&S.who.role==='parent');const f=S.who.id;need(famSug(f).some(y=>y.s===d.s));(ST[d.s].sugNo=ST[d.s].sugNo||[]).push(f);if(GU[f].inv)GU[f].inv=GU[f].inv.filter(x=>x!==d.s);S.toast='우리 아이가 아니라고 표시했어요'};
 function acReq(a,k,how,cls){need(canAdd(S.who,'acLink'));const f=S.who.id;need(GU[f].kids.includes(k),'우리 가족 아이가 아니에요');need(AC[a],'없는 학원이에요');
  if(Object.values(ST).some(s=>s.kid===k&&s.ac===a&&!s.left&&s.link!=='none'))throw new Error('이미 연결됐거나 확인 중인 학원이에요');
  if(LREQ.some(x=>x.k===k&&x.ac===a&&x.status==='wait'))throw new Error('이미 연결을 요청했어요');
- LREQ.push({id:nid(),k,fam:f,ac:a,at:TODAY,how,status:'wait',...(cls&&CLS[cls]?{cls}:{})});S.sheet=null;S.toast=`${KIDS[k].name} · ${AC[a].name}에 연결을 요청했어요. 학원이 승인하면 기록이 보여요.`}
+ LREQ.push({id:nid(),k,fam:f,ac:a,at:TODAY,how,status:'wait',...(cls&&CLS[cls]?{cls}:{})});S.sheet=null;S.toast=`${KIDS[k].name} 연결을 요청했어요`}
 ACT.acReq=d=>acReq(d.a,d.k||S.kid,'search');
 /* C8-04: 코드 칸 하나 = 학원 코드·반 코드·아이 초대 코드 모두 받음(어느 칸에 넣어도 같은 결과) */
 const codeSpent=c=>Object.values(ST).some(x=>x.usedCode===c)||!!(GINV[c]&&GINV[c].used);
@@ -1693,9 +1715,9 @@ SHEETS.acfind=()=>{const f=famCur();if(!f||!KIDS[S.kid])return '';const k=S.kid,
  return `<p class="t1">${esc(KIDS[k].name)} 학원 연결</p><p class="sub">학원 코드를 넣거나 참여 학원에서 골라요. 학원이 승인하면 ${esc(KIDS[k].name)} 화면에 기록이 모여요.</p><form id="accode"><label for="f_acc">학원 코드</label><input id="f_acc" maxlength="6" required placeholder="예: AB12CD" autocapitalize="characters"><button class="btn pri full u-mt12">코드로 연결 요청</button></form>
  <h3 class="lbl">참여 학원<span>${Object.keys(AC).length}곳</span></h3><label for="f_acq" class="vh">학원 이름 찾기</label><input id="f_acq" placeholder="학원 이름으로 찾기" autocomplete="off"><div class="clist" id="aclist">${Object.keys(AC).map(a=>`<div class="crow" data-acn="${esc(AC[a].name+' '+AC[a].label)}"><span class="ct"><b>${esc(AC[a].name)}</b><span>${esc(AC[a].label)} · ${esc(AC[a].mode)}</span></span><span class="cv">${on(a)?'<span class="st-mute">연결됨·요청함</span>':`<button class="more2" data-act="acReq" data-a="${a}" data-k="${k}">연결 요청</button>`}</span></div>`).join('')}</div>`+`<div id="acnone" hidden>${typeof emptyBox==='function'?emptyBox('school','찾는 학원이 없어요','<button class="btn" data-act="extOpen">다른 학원 시간으로 추가</button>'):'<p class="sub">찾는 학원이 없어요</p><button class="btn" data-act="extOpen">다른 학원 시간으로 추가</button>'}</div>`};
 document.addEventListener('input',e=>{if(e.target.id==='f_acq'){const q=e.target.value.trim();document.querySelectorAll('#aclist [data-acn]').forEach(r=>{r.hidden=!!q&&!r.dataset.acn.includes(q)});const no=document.getElementById('acnone');if(no)no.hidden=!!document.querySelector('#aclist [data-acn]:not([hidden])') /* C8-36 검색 0건 */}});
-ACT.guInv=()=>{need(canAdd(S.who,'coGuardian'));const nm=($('f_gn')?.value||'').trim();need(nm,'초대할 보호자를 적어 주세요 (예: 아빠)');/* C8-65: 같은 이름 대기 코드가 있으면 그 코드를 다시 보여 줌(중복 생성 없음) */const ex=Object.keys(GINV).find(c=>GINV[c].fam===S.who.id&&GINV[c].name===nm&&!GINV[c].used&&!GINV[c].off&&GINV[c].until>=TODAY);S.sheet='guinv';if(ex){S.toast=`${nm} 초대 코드는 이미 있어요 · ${ex}`;return}
- const c=newCode('g|'+S.who.id+'|'+nm);GINV[c]={fam:S.who.id,name:nm,until:addD(TODAY,14),at:TODAY};S.toast=`${nm} 초대 코드를 만들었어요. 직접 전해 주세요`};
-ACT.guInvOff=d=>{const g=GINV[d.c];need(g&&g.fam===S.who.id&&!g.used);g.off=TODAY;S.sheet='guinv';S.toast=`${g.name} 초대 코드를 취소했어요`};
+ACT.guInv=()=>{need(canAdd(S.who,'coGuardian'));const nm=($('f_gn')?.value||'').trim();need(nm,'초대할 보호자를 적어 주세요 (예: 아빠)');/* C8-65: 같은 이름 대기 코드가 있으면 그 코드를 다시 보여 줌(중복 생성 없음) */const ex=Object.keys(GINV).find(c=>GINV[c].fam===S.who.id&&GINV[c].name===nm&&!GINV[c].used&&!GINV[c].off&&GINV[c].until>=TODAY);S.sheet='guinv';if(ex){S.toast='초대 코드가 이미 있어요';return}
+ const c=newCode('g|'+S.who.id+'|'+nm);GINV[c]={fam:S.who.id,name:nm,until:addD(TODAY,14),at:TODAY};S.toast='초대 코드를 만들었어요'};
+ACT.guInvOff=d=>{const g=GINV[d.c];need(g&&g.fam===S.who.id&&!g.used);g.off=TODAY;S.sheet='guinv';S.toast='초대 코드를 취소했어요'};
 SHEETS.guinv=()=>{const f=S.who&&S.who.id;if(!famCur())return '';const P=Object.keys(GINV).filter(c=>GINV[c].fam===f&&!GINV[c].used&&!GINV[c].off&&GINV[c].until>=TODAY),M=Object.keys(ACCT).filter(l=>ACCT[l].role==='parent'&&ACCT[l].id===f);
  return `<p class="t1">다른 보호자 초대</p><p class="sub">초대 받은 보호자는 처음 화면 '보호자 → 초대 코드로 시작'에서 코드를 넣으면 같은 가족 화면을 봐요.</p><h3 class="lbl">함께 보는 보호자<span>${M.length}명</span></h3><div class="clist">${M.map(l=>`<div class="crow"><span class="ct"><b>${esc(ACCT[l].nm||'보호자')}</b><span>${CFG.login?'아이디 '+esc(l):'같은 가족 화면'}</span></span></div>`).join('')}${P.map(c=>`<div class="crow"><span class="ct"><b>${esc(GINV[c].name)}</b><span>코드 <b class="gicode">${c}</b> · ${md(GINV[c].until)}까지</span></span><button class="tlink" data-act="guInvOff" data-c="${c}">취소</button></div>`).join('')}</div>
  <label for="f_gn">초대할 보호자</label><input id="f_gn" maxlength="10" placeholder="예: 아빠, 할머니"><button class="btn pri full u-mt12" type="button" data-act="guInv">초대 코드 만들기</button>`};
@@ -1710,7 +1732,7 @@ function joinPage(){return `<div class="launch auth"><button class="btn ghost au
 FORMS.join=()=>{S.joinErr='';try{const c0=($('f_jc').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,''),jcl=!GINV[c0]&&clsOfCode(c0),c=jcl?joinClsKid(jcl):(S.joinCls=null,c0),nm=$('f_jn').value.trim()||'보호자',tel=($('f_jt')?.value||'').trim();
  let lid=CFG.login?$('f_jl').value.trim().toLowerCase():'',pw=CFG.login?$('f_jp').value:DEMO_PW.adult;if(CFG.login){need(/^[a-z0-9-]{3,20}$/.test(lid),'아이디는 영문 소문자·숫자 3~20자예요');need(!ACCT[lid],'이미 있는 아이디예요')}else{let n=Object.values(ACCT).filter(a=>a.role==='parent').length+1;while(ACCT['parent'+n])n++;lid='parent'+n}
  if(c==='@name'){const kn=$('f_jkn').value.trim(),kg=(document.querySelector('[name=f_jkg]:checked')||{}).value;need(kn,'아이 코드나 아이 이름을 넣어 주세요');need(kg,'아이 학년을 골라 주세요');need(!famByTel(tel)||!Object.keys(ACCT).some(l=>ACCT[l].id===famByTel(tel)&&!ACCT[l].inv),'이미 가입한 보호자 연락처예요. 그 계정으로 들어가 반 코드를 넣어 주세요');
-  const f=famByTel(tel)||nid();if(!GU[f])GU[f]={name:`${kn} 보호자`,kids:[],tel};const k=kidMake(f,kn,+kg).id;acctAdd(lid,'parent',f,pw);ACCT[lid].nm=nm;S.join=false;S.joinCls=null;loginAs({role:'parent',id:f},lid);S.kid=k;acReq(CLS[jcl].ac,k,'cls',jcl);const gw=!gradeFits(jcl,kg);if(gw)LREQ.at(-1).gw=1;S.toast=gw?`${KIDS[k].name} 연결을 요청했어요 · ${gradeTxt(jcl)} 반이에요 · 학년을 확인해 주세요`:`${KIDS[k].name} · ${AC[CLS[jcl].ac].name} ${CLS[jcl].name}에 연결을 요청했어요. 학원이 확인하면 기록이 보여요.`;return}
+  const f=famByTel(tel)||nid();if(!GU[f])GU[f]={name:`${kn} 보호자`,kids:[],tel};const k=kidMake(f,kn,+kg).id;acctAdd(lid,'parent',f,pw);ACCT[lid].nm=nm;S.join=false;S.joinCls=null;loginAs({role:'parent',id:f},lid);S.kid=k;acReq(CLS[jcl].ac,k,'cls',jcl);const gw=!gradeFits(jcl,kg);if(gw)LREQ.at(-1).gw=1;S.toast=gw?'요청했어요. 학년을 확인해 주세요':`${KIDS[k].name} 연결을 요청했어요`;return}
  const gi=GINV[c];let f;
  if(gi){need(!gi.used,'이미 사용한 코드예요. 가족에게 새 코드를 받아 주세요');need(!gi.off,'취소된 코드예요. 가족에게 새 코드를 받아 주세요');need(gi.until>=TODAY,'만료된 코드예요. 가족에게 새 코드를 받아 주세요');f=gi.fam;gi.used=TODAY}
  else{need(!codeSpent(c),'이미 사용한 코드예요. 학원에 새 코드를 요청해 주세요');const s=Object.keys(INV).find(x=>INV[x].code===c);need(s&&ST[s],'없는 초대 코드예요. 받은 6자리를 확인해 주세요');const st=ST[s];need(INV[s].until>=TODAY,'만료된 코드예요. 학원에 새 코드를 요청해 주세요');need(!st.left&&st.link==='none'&&!st.kid,'이미 연결 중인 코드예요');
@@ -1719,7 +1741,7 @@ FORMS.join=()=>{S.joinErr='';try{const c0=($('f_jc').value||'').trim().toUpperCa
   if(!f){f=nid();GU[f]={name:`${st.name} 보호자`,kids:[],tel}}else if(tel&&!GU[f].tel)GU[f].tel=tel;
   const k=kidMake(f,st.name,st.grade).id;st.kid=k;st.link='pending';st.req=TODAY;st.reqBy='code';st.usedCode=c;/* C8-70 */if(telN(st.tel)&&telN(st.tel)===telN(tel)){st.link='active';st.autoAt=TODAY}delete INV[s];if(GU[f].inv)GU[f].inv=GU[f].inv.filter(x=>x!==s);
   Object.keys(ACCT).filter(l=>ACCT[l].id===f&&ACCT[l].inv).forEach(l=>delete ACCT[l])}
- acctAdd(lid,'parent',f,pw);ACCT[lid].nm=nm;S.join=false;S.joinCls=null;loginAs({role:'parent',id:f},lid);S.toast=gi?`${GU[f].name} 가족 화면에 들어왔어요`:Object.values(ST).some(x=>x.autoAt===TODAY&&GU[f].kids.includes(x.kid)&&x.link==='active')?'연결됐어요. 이제 학원 기록이 보여요.':'연결을 요청했어요. 학원이 확인하면 기록이 보여요.'}
+ acctAdd(lid,'parent',f,pw);ACCT[lid].nm=nm;S.join=false;S.joinCls=null;loginAs({role:'parent',id:f},lid);S.toast=gi?`${GU[f].name} 가족 화면에 들어왔어요`:Object.values(ST).some(x=>x.autoAt===TODAY&&GU[f].kids.includes(x.kid)&&x.link==='active')?'연결됐어요':'연결을 요청했어요'}
  catch(e){if(e.message==='@step'){S.joinErr='';}else S.joinErr=e.message;S.joinV={c:$('f_jc')?.value||'',n:$('f_jn')?.value||'',t:$('f_jt')?.value||'',k:$('f_jk')?.value||'',kn:$('f_jkn')?.value||'',kg:(document.querySelector('[name=f_jkg]:checked')||{}).value||''}}};
 /* C8 추가 C8-04: 가정통신문 반 코드로 시작 → 2단계(아이 코드, 없으면 아이 이름·학년). 아이 코드는 그 반 원생 것만, 이름이면 학원 승인 대기(LREQ) */
 function joinClsKid(cl){S.joinCls=cl;if(!$('f_jk'))throw new Error('@step');const kc=($('f_jk').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -1731,7 +1753,7 @@ SHEETS.streq=()=>{if(!canAdd(S.who,'studentReq'))return '';const my=Object.keys(
  return `<p class="t1">원생 추가 요청</p><p class="sub">원장님이 승인하면 반에 들어와요. 같은 이름·같은 보호자 연락처면 새로 만들지 않고 합쳐요.</p><form id="streq"><label for="f_rn">이름</label><input id="f_rn" required maxlength="10" placeholder="예: 하윤"><label>학년</label><div class="sg3">${[1,2,3,4,5,6].map(g=>tgRadio('f_rg',g,'초'+g,g===1)).join('')}</div><label for="f_rc">반</label><select id="f_rc">${my.map(c=>`<option value="${c}">${esc(CLS[c].name)}</option>`).join('')}</select><label for="f_rt">보호자 연락처 (가상)</label><input id="f_rt" inputmode="tel" placeholder="010-0000-0000"><p class="sub u-mt6">숫자와 -만 적어요</p><button class="btn pri full u-mt16">원장님께 요청</button></form>`};
 FORMS.streq=()=>{need(canAdd(S.who,'studentReq'));const c=$('f_rc').value;need(CLS[c]&&teachesCls(S.who.id,c),'담당 반이 아니에요');const a=CLS[c].ac,nm=$('f_rn').value.trim(),tel=$('f_rt').value.trim();need(nm,'이름을 적어 주세요');need(!tel||telOk(tel),'연락처는 '+TEL_MSG);
  need(!stSame(a,nm,tel),'이미 이 학원 원생이에요');need(!SREQ.some(x=>x.ac===a&&x.status==='wait'&&x.name===nm&&(x.cls===c||telN(tel)&&telN(x.tel)===telN(tel))),'이미 요청했어요');
- SREQ.push({id:nid(),ac:a,cls:c,name:nm,grade:+(document.querySelector('[name=f_rg]:checked')||{value:1}).value,tel,by:S.who.id,at:TODAY,status:'wait'});S.toast=`${nm} 추가를 요청했어요. 원장님이 승인하면 반에 들어와요.`};
+ SREQ.push({id:nid(),ac:a,cls:c,name:nm,grade:+(document.querySelector('[name=f_rg]:checked')||{value:1}).value,tel,by:S.who.id,at:TODAY,status:'wait'});S.toast='추가를 요청했어요'};
 const sreqTxt=x=>x.status==='wait'?'원장님 승인 기다리는 중':x.status==='no'?'원장님이 반려했어요':x.status==='dup'?'이미 있는 원생이라 합쳤어요':'승인됐어요 · 반에 들어왔어요';
 /* 교사 홈 '원생 추가 요청' 구역(대기 + 최근 7일 처리) */
 function sreqLines(u){const L=SREQ.filter(x=>x.by===u&&(x.status==='wait'||dd(x.done||x.at,TODAY)<7));if(!L.length)return '';
@@ -1750,11 +1772,11 @@ ACT.tchInvOpen=d=>{need(STAFF[d.t]&&ownAc()===STAFF[d.t].ac);S.tchNew=d.t;S.shee
 const sreqOf=a=>SREQ.filter(x=>x.ac===a&&x.status==='wait'),lreqOf=a=>LREQ.filter(x=>x.ac===a&&x.status==='wait');
 const apprN=a=>sreqOf(a).length+lreqOf(a).length;
 ACT.sreqOk=d=>{const x=SREQ.find(y=>y.id===d.id);need(x&&x.status==='wait'&&ownAc()===x.ac);const ex=stSame(x.ac,x.name,x.tel);
- if(ex){x.done=TODAY;x.status='dup';x.sid=ex;S.toast=`${josa(x.name,'은')} 이미 원생이라 새로 만들지 않았어요`;return}
+ if(ex){x.done=TODAY;x.status='dup';x.sid=ex;S.toast='이미 있는 원생이에요';return}
  dupGate('sreq',x.ac,x.cls,x.name,x.grade);
  x.done=TODAY;const id=nid();addSt(id,x.cls,x.name,x.grade,null,'none',TODAY);ST[id].no=x.ac+'-'+String(Object.values(ST).filter(y=>y.ac===x.ac).length).padStart(3,'0');ST[id].tel=x.tel;HW[id]=[];x.status='ok';x.sid=id;
- const f=x.tel?guardEntry(id):null;S.toast=`${x.name} 추가를 승인했어요 · ${CLS[x.cls].name}${f&&GU[f].kids.length?' · 같은 연락처 보호자에게 연결 요청을 보냈어요':''}`};
-ACT.sreqNo=d=>{const x=SREQ.find(y=>y.id===d.id);need(x&&x.status==='wait'&&ownAc()===x.ac);x.status='no';x.done=TODAY;S.toast='반려했어요. 선생님 화면에 알려요.'};
+ const f=x.tel?guardEntry(id):null;S.toast=`${x.name} 추가를 승인했어요`};
+ACT.sreqNo=d=>{const x=SREQ.find(y=>y.id===d.id);need(x&&x.status==='wait'&&ownAc()===x.ac);x.status='no';x.done=TODAY;S.toast='반려했어요'};
 const stCands=(a,name,tel)=>Object.keys(ST).filter(s=>{const st=ST[s];return st.ac===a&&!st.left&&!st.kid&&st.link==='none'&&st.name===name&&(!telN(st.tel)||!telN(tel)||telN(st.tel)===telN(tel))});
 ACT.lreqOpen=d=>{const x=LREQ.find(y=>y.id===d.id);need(x&&x.status==='wait'&&ownAc()===x.ac);S.lrId=x.id;S.sheet='lreq'};
 SHEETS.lreq=()=>{const x=LREQ.find(y=>y.id===S.lrId);if(!x||ownAc()!==x.ac)return '';const k=KIDS[x.k],tel=GU[x.fam]&&GU[x.fam].tel,C=stCands(x.ac,k.name,tel),cls=Object.keys(CLS).filter(c=>CLS[c].ac===x.ac);
@@ -1764,8 +1786,8 @@ FORMS.lreq=()=>{const x=LREQ.find(y=>y.id===S.lrId);need(x&&x.status==='wait'&&o
  if(v.startsWith('m:')){sid=v.slice(2);need(stCands(x.ac,k.name,tel).includes(sid));if(tel&&!ST[sid].tel)ST[sid].tel=tel}
  else{const c=v.slice(2);need(CLS[c]&&CLS[c].ac===x.ac);dupGate('lreq',x.ac,c,k.name,k.grade);const same=stCands(x.ac,k.name,tel).find(s=>telN(tel)&&telN(ST[s].tel)===telN(tel));need(!same,'같은 아이가 이미 원생으로 있어요 · 합치기를 골라 주세요');
   sid=nid();addSt(sid,c,k.name,k.grade,null,'none',TODAY);ST[sid].tel=tel||'';ST[sid].no=x.ac+'-'+String(Object.values(ST).filter(y=>y.ac===x.ac).length).padStart(3,'0');HW[sid]=[]}
- linkActive(sid,x.k,'req');const vf=visApply(sid);x.status='ok';x.sid=sid;x.done=TODAY;S.lrId=null;S.toast=`${k.name} 연결을 승인했어요. ${vf?'오늘부터 기록이':'지난 기록부터'} 보호자·아이 화면에 보여요.`+(v.startsWith('c:')?S.gWarn||'':'')};
-ACT.lreqNo=d=>{const x=LREQ.find(y=>y.id===d.id);need(x&&x.status==='wait'&&ownAc()===x.ac);x.status='no';x.done=TODAY;S.sheet=null;S.toast='승인하지 않았어요. 보호자 화면에 알려요.'};
+ linkActive(sid,x.k,'req');const vf=visApply(sid);x.status='ok';x.sid=sid;x.done=TODAY;S.lrId=null;S.toast=v.startsWith('c:')&&S.gWarn?'승인했어요. 반과 학년이 달라요':`${k.name} 연결을 승인했어요`};
+ACT.lreqNo=d=>{const x=LREQ.find(y=>y.id===d.id);need(x&&x.status==='wait'&&ownAc()===x.ac);x.status='no';x.done=TODAY;S.sheet=null;S.toast='승인하지 않았어요'};
 /* 원장 연결 탭 '승인 대기'에 붙는 줄(교사 추가 요청 · 보호자 연결 요청) */
 function apprRows(a){return sreqOf(a).map(x=>`<div class="it" data-sreq="${x.id}"><div class="tx"><b>${esc(x.name)} · ${esc(CLS[x.cls].name)}</b><p class="sub">${esc(STAFF[x.by]?STAFF[x.by].name:'선생님')} 원생 추가 요청 · 초${x.grade} · ${md(x.at)}${gradeNote(x.cls,x.grade)?' · '+esc(gradeNote(x.cls,x.grade)):''}</p></div><button class="btn u-p0-14" data-act="sreqOk" data-id="${x.id}">승인</button><button class="tlink" data-act="sreqNo" data-id="${x.id}">반려</button></div>`).join('')
  +lreqOf(a).map(x=>`<div class="it" data-lreq="${x.id}"><div class="tx"><b>${esc(KIDS[x.k].name)} · 초${KIDS[x.k].grade}${x.cls&&CLS[x.cls]?' · '+esc(CLS[x.cls].name):''}</b>${gradeNote(x.cls,KIDS[x.k].grade)?`<p class="sub st-warn">${esc(gradeNote(x.cls,KIDS[x.k].grade))}</p>`:''}<p class="sub">${esc(reqInfo({fam:x.fam,k:x.k,how:x.how==='code'?'req':x.how,at:x.at}))/* C7-B2 [UI] R2-9: 목록 줄도 승인 시트와 같은 근거 */}</p></div><button class="btn u-p0-14" data-approve="lreq:${x.id}" data-act="lreqOpen" data-id="${x.id}">승인</button></div>`).join('')}
@@ -1773,7 +1795,7 @@ function apprRows(a){return sreqOf(a).map(x=>`<div class="it" data-sreq="${x.id}
 /* ---- 우상단 '추가' 목록: 원장·교사(보호자는 UI SHEETS.addmenu) ---- */
 ACT.goTab=d=>{S.sheet=null;S.stack=[];S.tab=+d.t||0};
 SHEETS.staffadd=()=>{const r=S.who&&S.who.role,row=(attr,t,sub)=>`<button class="lrow" ${attr}><span class="lr-t"><b>${t}</b><span>${sub}</span></span>${ic('chev',16)}</button>`;
- if(r==='teacher')return `<p class="t1">무엇을 추가할까요?</p><div class="clist addm">${row('data-sheet="streq"','원생 추가 요청','담당 반에 넣을 원생 · 원장님 승인 후 반에 들어와요')}</div>${(()=>{const w=SREQ.filter(x=>x.by===S.who.id&&x.status==='wait');return w.length?lblH('기다리는 중')+w.map(x=>`<p class="blk-p">${esc(x.name)} · ${esc(CLS[x.cls].name)} — 원장님 승인 기다리는 중</p>`).join(''):''})()}<button class="btn full u-mt12" data-close="1">닫기</button>`;
+ if(r==='teacher')return `<p class="t1">무엇을 추가할까요?</p><div class="clist addm">${row('data-sheet="streq"','원생 추가 요청','담당 반에 넣을 원생 · 원장님 승인 후 반에 들어와요')}</div>${(()=>{const w=SREQ.filter(x=>x.by===S.who.id&&x.status==='wait');return w.length?lblH('기다리는 중')+w.map(x=>`<p class="blk-p">${esc(x.name)} · ${esc(CLS[x.cls].name)}, 원장님 승인 전</p>`).join(''):''})()}<button class="btn full u-mt12" data-close="1">닫기</button>`;
  if(r!=='owner')return '';const a=ownAc(),n=apprN(a);
  return `<p class="t1">무엇을 추가할까요?</p><div class="clist addm">${row('data-sheet="addtch"','선생님 추가','이 학원 선생님 계정')}${row('data-sheet="addcls"','반 만들기','이름·요일·시간·담당')}${row('data-sheet="addst"','원생 추가','이름·학년·반·보호자 연락처')}${row('data-act="goTab" data-t="2"','보호자 초대','원생별 초대 코드 · 반별 안내문')}</div><p class="blk-p">학원 코드 <b id="accode">${acCode(a)}</b> · 보호자가 앱에서 이 코드로 아이 연결을 요청해요</p>${n?`<p class="blk-p">승인 기다리는 요청 ${n}건 · 연결 탭에서 확인해요</p>`:''}<button class="btn full u-mt12" data-close="1">닫기</button>`};
 function parentApp(){sesSync();const k=S.kid,kd=KIDS[k],es=kidEnr(k),pend=Object.values(ST).filter(s=>s.kid===k&&s.link==='pending');
@@ -1873,7 +1895,7 @@ SHEETS.mkcfm=()=>{const q=S.mkQ,m=q&&mkPicks(GUARD.cur.kids).find(y=>y.x.id===q.
 const mkAltTxt=x=>typeof x.alt==='string'?x.alt:'다른 시간을 요청했어요. 학원이 새 후보를 보내면 알려 드려요';
 ACT.mkAltAsk=d=>{S.mkQ={id:d.id};S.sheet='mkalt'};
 SHEETS.mkalt=()=>{const q=S.mkQ||{};return `<p class="t1">후보 시간이 모두 어려우세요?</p><p class="sub">학원에 다른 시간을 요청해요. 결석 회차는 그대로 두고, 학원이 새 후보를 보내면 다시 골라요</p><label for="f_mkn">가능한 때 (선택)</label><input id="f_mkn" maxlength="40" placeholder="예: 평일 저녁 6시 이후"><div class="cfm"><button class="btn" data-close="1">그대로 두기</button><button class="btn pri" data-act="mkAltOk" data-id="${esc(q.id||'')}">요청 보내기</button></div>`};
-ACT.mkAltOk=d=>{const note=($('f_mkn')||{}).value||'';if(typeof mkAltReq!=='function'){S.toast='지금은 요청할 수 없어요. 학원에 직접 알려 주세요';return}mkAltReq(d.id,note.trim());S.sheet=null;S.mkQ=null;S.toast='다른 시간을 학원에 요청했어요'};
+ACT.mkAltOk=d=>{const note=($('f_mkn')||{}).value||'';if(typeof mkAltReq!=='function'){S.toast='지금은 요청할 수 없어요';return}mkAltReq(d.id,note.trim());S.sheet=null;S.mkQ=null;S.toast='다른 시간을 학원에 요청했어요'};
 /* ===== C5-B1 [UI] R1-5 아이: 확정된 보강 시간만(고르는 중인 후보는 안 보임) ===== */
 function kidMk(es){const L=SCHG.filter(x=>x.kind==='extra'&&!x.void&&x.status!=='pick'&&x.on>TODAY&&!(x.mk&&x.sids.some(s=>es.includes(s)&&isAbs(s,TODAY)))&&dd(TODAY,x.on)<=7&&es.some(s=>ST[s].cls===x.cls&&(x.sids||[]).includes(s))).sort((a,b)=>(a.on+a.s).localeCompare(b.on+b.s));if(!L.length)return '';
  return `<div class="sec"><h3>보강 가는 날</h3></div><div class="card">${L.map(x=>{const s=x.sids.find(y=>es.includes(y));return `<p class="t1" style="font-size:18px;margin:4px 0;display:flex;align-items:center;gap:8px"><span class="pill" style="flex:none;background:${colOf(s)};color:#fff">${esc(acOf(s).label)}</span>${esc(dayWord(x.on))} ${x.s}~${x.e} 보강</p>`}).join('')}</div>`}
@@ -1914,11 +1936,13 @@ ACT.homeJump=d=>{setTimeout(()=>{const e=document.getElementById(d.to);if(e)e.sc
 /* 지금 할 일 1개만 크게(보강·상담 시간 고르기는 고르는 칸 그대로), 나머지는 아래 한 줄씩 — 제목+숫자 배지·회색 '보기' 버튼 없음, 행 전체를 누름 */
 function nowBlock(k){const N=needOf([k]),cp=N.cp.filter(x=>can(S.who,'consultReq',x.s)),un=N.un,mk=mkPicks([k]);
  const big=[...mkRows(mk).split('<!--r-->').filter(Boolean),...cp.map(x=>{const sel=S.rsp&&S.rsp.id===x.id?S.rsp.i:null;return `<div class="rspi"><p class="at">${esc(acOf(x.s).label)} 상담 시간을 골라 주세요</p><p class="sub">${esc(acOf(x.s).name)}에서 제안한 시간</p><div class="slot2">${x.alt.map((t,i)=>`<button data-act="rspSel" data-id="${x.id}" data-i="${i}" aria-pressed="${sel===i}">${esc(fmtSlot(t))}</button>`).join('')}</div>${sel==null?'<span class="why">시간을 먼저 골라 주세요</span>':''}<button class="btn pri full" data-act="rspOk" data-id="${x.id}" ${sel==null?'disabled aria-disabled="true"':''}>이 시간으로 정하기</button><button class="tlink" data-act="rspGo" data-s="${x.s}">다른 시간이 필요해요</button></div>`})];
- const abRow=(N.ab||[]).map(a=>`<div class="rspi"><p class="at">${esc(KIDS[ST[a.s].kid].name)} ${esc(acOf(a.s).label)} ${md(a.on)}(${dow(a.on)}) 결석 표시</p><p class="sub">학원이 이 수업을 결석으로 표시했어요. 맞으면 확인해 주세요</p><button class="btn pri full" data-act="absOkP" data-ak="${esc(a.k)}">결석 맞아요</button></div>`);big.unshift(...abRow);/* C8 추가 C8-46 */
+ const abRow=(N.ab||[]).map(a=>`<div class="rspi"><p class="at">${esc(KIDS[ST[a.s].kid].name)} ${esc(acOf(a.s).label)} ${md(a.on)}(${dow(a.on)}) 결석 표시</p><p class="sub">학원이 이 수업을 결석으로 표시했어요. 맞으면 확인해 주세요</p><button class="btn pri full" data-act="absOkP" data-ak="${esc(a.k)}">결석 맞아요</button></div>`);big.push(...abRow);/* C8 추가 C8-46 */
  const unRow=un.length?`<button class="lrow nrow" data-push="feed" data-fk="${k}"><span class="lr-t"><b>${esc(KIDS[k].name)} 알림장 ${un.length}개 확인</b><span>${esc([...new Set(un.map(x=>TN(x.cls)))].slice(0,2).join(', '))}${famUn(k)?` · 가족 전체 ${needOf(GUARD.p1.kids).un.length}개`:''}</span></span>${ic('chev',18)}</button>`:'';
  if(!big.length&&!unRow)return '';
- return `<div class="now">${big.length?big[0]:unRow.replace('lrow nrow','lrow nrow big')}${big.slice(1).join('')}${big.length?unRow:''}</div>`}
-ACT.absOkP=d=>{need(ABS.has(d.ak)&&GUARD.cur.kids.includes((ST[d.ak.split('|')[1]]||{}).kid));ABSOK.add(d.ak);S.toast='확인했어요. 아이 화면에도 결석으로 보여요'};
+ const rest=big.slice(1),open=S.nowMore&&rest.length,more=rest.length?`<button class="lrow nrow" data-act="nowMore"><span class="lr-t"><b>${open?'접기':'확인할 일 '+rest.length+'개 더'}</b></span>${ic('chev',18)}</button>`:'';/* C9-14: 할 일 카드 1개 + 더보기 1줄, 화면당 검정 버튼 1개(펼친 카드의 버튼은 회색) */
+ return `<div class="now">${big.length?big[0]:unRow.replace('lrow nrow','lrow nrow big')}${open?rest.map(h=>h.replace('btn pri full','btn full')).join(''):''}${more}${big.length?unRow:''}</div>`}
+ACT.nowMore=()=>{S.nowMore=!S.nowMore};
+ACT.absOkP=d=>{need(ABS.has(d.ak)&&GUARD.cur.kids.includes((ST[d.ak.split('|')[1]]||{}).kid));ABSOK.add(d.ak);S.toast='결석을 확인했어요'};
 /* 오늘 일정 한 목록: 시각 | 과목 막대 | 학원·반(또는 경고 한 줄) | 상태 글자 — 겹침은 가족 일정 기준, 등원길 한마디는 다음 수업 아래 인용 1줄 */
 function todayRows(k,it,ov,next){const all=[...it,...cancelsOn([k],TODAY),...absItems([k],TODAY)].sort((a,b)=>a.s.localeCompare(b.s));
  if(!all.length)return '<div class="card list"><p class="sub">오늘은 학원 일정이 없어요</p></div>';
@@ -1968,11 +1992,11 @@ ACT.kidEditOpen=d=>{need(S.who&&S.who.role==='parent'&&GUARD.cur.kids.includes(d
 SHEETS.kidedit=()=>{const k=S.kedit,kd=KIDS[k];if(!kd)return '<p class="t1">이미 지운 아이예요</p>';
  return `<p class="t1">${esc(kd.name)} 정보 고치기</p><label for="f_ken">이름</label><input id="f_ken" maxlength="10" value="${esc(kd.name)}"><label>학년</label><div class="tgs">${[1,2,3,4,5,6].map(g=>`<label class="tg"><input type="radio" name="f_keg" value="${g}"${+kd.grade===g?' checked':''}>초${g}</label>`).join('')}</div><button class="btn pri full" style="margin-top:24px" data-act="kidEditOk">저장하기</button><button class="tlink" style="display:flex;margin:8px auto 0" data-act="kidDelAsk">${esc(kd.name)} 지우기</button>`};
 ACT.kidEditOk=()=>{const k=S.kedit,nm=(($('f_ken')||{}).value||'').trim(),g=+((document.querySelector('[name=f_keg]:checked')||{}).value||0);if(!nm){S.toast='이름을 적어 주세요';return}if(!g){S.toast='학년을 골라 주세요';return}
- if(typeof kidUpd!=='function'){S.toast='지금은 고칠 수 없어요. 잠시 후 다시 해 주세요';return}kidUpd(k,{name:nm,grade:g});S.sheet=null;S.toast=`${jo(nm,'의')} 정보를 고쳤어요`};
+ if(typeof kidUpd!=='function'){S.toast='지금은 고칠 수 없어요';return}kidUpd(k,{name:nm,grade:g});S.sheet=null;S.toast=`${jo(nm,'의')} 정보를 고쳤어요`};
 ACT.kidDelAsk=()=>{S.sheet='kiddel'};
 SHEETS.kiddel=()=>{const kd=KIDS[S.kedit];if(!kd)return '<p class="t1">이미 지운 아이예요</p>';const n=kidAcs(S.kedit).length;
  return `<p class="t1">${esc(jo(kd.name,'을'))} 지울까요?</p><p class="sub">${n?`연결된 학원 ${n}곳과의 연결도 끊겨요. `:''}지운 뒤에는 되돌릴 수 없어요</p><div class="cfm"><button class="btn" data-close="1">그대로 두기</button><button class="btn pri" data-act="kidDelOk">지우기</button></div>`};
-ACT.kidDelOk=()=>{const k=S.kedit,nm=KIDS[k]&&KIDS[k].name;if(typeof kidDel!=='function'){S.toast='지금은 지울 수 없어요. 잠시 후 다시 해 주세요';return}kidDel(k);S.sheet=null;S.kedit=null;if(S.kid===k)S.kid=GUARD.cur.kids[0];S.toast=`${jo(nm,'을')} 지웠어요`};
+ACT.kidDelOk=()=>{const k=S.kedit,nm=KIDS[k]&&KIDS[k].name;if(typeof kidDel!=='function'){S.toast='지금은 지울 수 없어요';return}kidDel(k);S.sheet=null;S.kedit=null;if(S.kid===k)S.kid=GUARD.cur.kids[0];S.toast=`${jo(nm,'을')} 지웠어요`};
 /* 함께 보는 보호자 한 줄(SYS 데이터 연결) */
 function guardLine(){const L=typeof famGuards==='function'?famGuards():[];if(!L.length)return '';
  return `<p class="blk-p famg">${L.map(g=>esc(g.name)+(g.pending?' 초대 수락 기다리는 중':'')).join(' · ')}${L.length>1?' · 같은 가족 화면을 함께 봐요':''}</p>`}
@@ -1993,10 +2017,10 @@ function kidHwBlock(hw,A=[]){const nA=A.length,n=hw.length,cv=(x,s)=>(COMP[x.id+
  if(!n)return `<div class="khero k0" id="kHw"><p class="kh1">${nA?'숙제는 선생님이 다 확인했어':'오늘은 체크할 숙제가 없어'}</p>${nA?'':'<p class="kh2">선생님이 숙제를 내면 여기에 나와</p>'}</div>`+acL;
  const all=dn===n;
  return `<div class="khero${all?' kall':''}" id="kHw"><p class="kh1">${all?'숙제 다 했어! 최고야':dn?`숙제 ${n}개 중 ${dn}개 다 했어`:`오늘 체크할 숙제 ${n}개`}</p><p class="kh2">${all?'선생님이 수업 전에 봐요':'다 했으면 알려 줘'}</p></div>`+acL+/* C8-38: 장식 별 제거 */
- hw.map(({x,s})=>{const key=x.id+'|'+s,c=COMP[key]||{},v=c.child,last=U&&U.k===key&&U.v===v&&v;
+ hw.map(({x,s},i)=>{const key=x.id+'|'+s,c=COMP[key]||{},v=c.child,first1=hw.findIndex(h=>cv(h.x,h.s)!=='done')===i,last=U&&U.k===key&&U.v===v&&v;
   return `<div class="card khw${v==='done'?' kok':v?' kpt':''}${last?' kpop':''}"><div class="khw-h"><span class="subj"><i style="background:${colOf(s)}"></i>${esc(acOf(s).label)}</span><span class="khw-d">${esc(dueTxt(x,s))}</span>${c.ac?hwAc(c):''}</div>
   <p class="khw-t">${v==='done'?`<span class="kchk" aria-hidden="true">${ic('check',16)}</span>`:''}${esc(typeof hwChgTxt==='function'?hwChgTxt(x):x.hw)}</p>${x.prevHw?'<p class="sub">숙제가 바뀌었어요</p>':''}
-  ${last?`<div class="kfb" role="status"><b>${KFB[v]}</b><button class="kundo" data-act="kUndo">되돌리기</button></div>`:''}<div class="big3"><button class="kmain" data-chk="${x.id}|${s}|done" aria-pressed="${v==='done'}">${v==='done'?ic('check',18)+' ':''}다 했어요</button><div class="ksub">${[['partial','조금 했어요'],['not_done','아직이에요']].map(([w,t])=>`<button data-chk="${x.id}|${s}|${w}" aria-pressed="${v===w}">${t}</button>`).join('')}</div></div></div>`}).join('')}/* C8-38: 주 버튼 1개(56) + 작은 보조 2개 */
+  ${last?`<div class="kfb" role="status"><b>${KFB[v]}</b><button class="kundo" data-act="kUndo">되돌리기</button></div>`:''}<div class="big3"><button class="kmain${first1?'':' k2'}" data-chk="${x.id}|${s}|done" aria-pressed="${v==='done'}">${v==='done'?ic('check',18)+' ':''}다 했어요</button><div class="ksub">${[['partial','조금 했어요'],['not_done','아직이에요']].map(([w,t])=>`<button data-chk="${x.id}|${s}|${w}" aria-pressed="${v===w}">${t}</button>`).join('')}</div></div></div>`}).join('')}/* C8-38: 주 버튼 1개(56) + 작은 보조 2개 */
 /* 체크 직전 값 기억(되돌리기용) — 셸(70)의 data-chk 처리보다 먼저(캡처 단계) */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-chk]');if(!b||!S.who||S.who.role!=='kid')return;const [x,s,v]=b.dataset.chk.split('|'),c=COMP[x+'|'+s];if(!c||c.child===v)return;S.kUndo={k:x+'|'+s,prev:c.child||null,v}},true);
 ACT.kUndo=()=>{const U=S.kUndo;need(U&&COMP[U.k]);const s=U.k.split('|')[1];need(can(S.who,'kidcheck',s));if(U.prev)COMP[U.k].child=U.prev;else delete COMP[U.k].child;S.kUndo=null;S.toast='되돌렸어요'};
@@ -2014,10 +2038,10 @@ ACT.extOpen=()=>{S.xd={k:S.kid||GUARD.cur.kids[0],name:'',days:[],s:'16:00',e:'1
 ACT.xKid=d=>{xGrab().k=d.k};
 ACT.xDay=d=>{const D=xGrab(),i=D.days.indexOf(d.d);if(i<0)D.days.push(d.d);else D.days.splice(i,1);D.days.sort((a,b)=>XD.indexOf(a)-XD.indexOf(b))};
 ACT.extSave=()=>{const D=xGrab(),nm=D.name.trim();
- /* C8-63: 앱에 참여 중인 학원은 시간만 넣지 않고 연결 요청으로 */if(nm&&Object.values(AC).some(a=>a.name.replace(/\s/g,'')===nm.replace(/\s/g,''))){S.toast=`${jo(nm,'은')} 앱에 참여 중이에요. 연결 요청을 보내 주세요`;return}
+ /* C8-63: 앱에 참여 중인 학원은 시간만 넣지 않고 연결 요청으로 */if(nm&&Object.values(AC).some(a=>a.name.replace(/\s/g,'')===nm.replace(/\s/g,''))){S.toast='앱에 참여 중인 학원이에요';return}
  if(!nm){S.toast='학원 이름을 적어 주세요';return}if(!D.days.length){S.toast='요일을 하나 이상 골라 주세요';return}if(D.e<=D.s){S.toast='끝나는 시간이 시작보다 늦어야 해요';return}
  need(S.who&&S.who.role==='parent'&&GUARD.cur.kids.includes(D.k));
- if(typeof extAdd!=='function'){S.toast='지금은 저장할 수 없어요. 잠시 후 다시 해 주세요';return}
+ if(typeof extAdd!=='function'){S.toast='지금은 저장할 수 없어요';return}
  const old=D.edit&&EXT.find(e=>e.id===D.edit);if(old)extDel(old.id);try{extAdd({k:D.k,name:nm,days:[...D.days],s:D.s,e:D.e})}catch(er){if(old)EXT.push(old);throw er}S.xd=null;S.sheet=null;S.toast=`${jo(nm,'을')} 시간만 넣었어요`;
  /* C9-33: 저장 직후 1회만 '겹침 있음/없음만 알릴까요?'(기본 꺼짐 유지) */const g=GU[S.who.id];if(g&&!g.share&&!g.shareAsk){g.shareAsk=TODAY;S.sheet='xshare'}};
 SHEETS.xshare=()=>S.who&&S.who.role==='parent'?`<p class="t1">학원에 겹침 있음/없음만 알릴까요?</p><p class="sub">보강·상담 시간을 정할 때 학원은 '이 시간 겹침 있음'만 봐요. 다른 학원 이름·일정은 전달하지 않아요. 나중에 메뉴에서 바꿀 수 있어요.</p><div class="bt2 u-mt14"><button class="btn" data-close="1">알리지 않기</button><button class="btn pri" data-act="xShareOn">알리기</button></div>`:'';
@@ -2046,7 +2070,7 @@ function teacherApp(){const u=S.who.id,me=STAFF[u],my=Object.keys(CLS).filter(c=
  if(top)return {tabs,back:1,title:top.title,sub:top.kind==='cls'&&CLS[top.id]?clsWhen(top.id):top.sub,body:top.kind==='stu'?staffSubject(top.id):top.kind==='book'?bookPage(BOOK.find(b=>b.s+'|'+b.t===top.id)):top.kind==='cls'?classPage(top.id):''};
  const today=dow(TODAY);
  const T=[()=>teacherHome(u,my,ids),
- ()=>`<div class="chips"><button data-tcls="" aria-pressed="${!S.cf}">모든 반</button>${my.map(c=>`<button data-tcls="${c}" aria-pressed="${S.cf===c}">${esc(CLS[c].name)}</button>`).join('')}</div>`+studentList(ids.filter(s=>!S.cf||ST[s].cls===S.cf),'teacher')+`<p class="sub u-p0-6">이 학원 기록만 보여요. 학생이 다른 학원에 다니는지는 알 수 없어요.</p>`,
+ ()=>`<div class="chips"><button data-tcls="" aria-pressed="${!S.cf}">모든 반</button>${my.map(c=>`<button data-tcls="${c}" aria-pressed="${S.cf===c}">${esc(CLS[c].name)}</button>`).join('')}</div>`+studentList(ids.filter(s=>!S.cf||ST[s].cls===S.cf),'teacher'),
  ()=>(my.length>1?`<div class="segs" role="group" aria-label="반 고르기">${my.map(c=>`<button data-tcls="${c}" aria-pressed="${(my.includes(S.cf)?S.cf:my[0])===c}">${esc(CLS[c].name)}</button>`).join('')}</div>`:'')+my.filter(c=>c===(my.includes(S.cf)?S.cf:my[0])).map(c=>{const ss=ids.filter(s=>ST[s].cls===c),hs=ss.map(s=>hwSum(s,addD(TODAY,-28))),hm=sum(hs,h=>h.m),hk=sum(hs,h=>h.k),quiet=ss.filter(quietOf),on=OBS.filter(o=>ss.includes(o.s)&&dd(o.on,TODAY)<28).length,bt=clsBook(c,ss);
   /* C8-26: 숫자 타일 대신 문장, 이상치(관찰 없는 학생)만 한 줄 */
   return `<div class="blk">`+blkH(esc(CLS[c].name),esc(clsWhen(c)))+`<p class="blk-p">${ss.length}명${hm?`, 최근 4주 숙제 ${hm}개 중 ${hk}개 학원 확인`:''}, 관찰 ${on}건</p>${quiet.length?`<p class="blk-p">최근 4주 관찰이 없는 학생 ${esc(quiet.map(s=>ST[s].name).join(', '))}</p>`:''}${bt?clsDist(bt,ss):''}</div>`}).join('')];
@@ -2085,7 +2109,7 @@ function ownerApp(){const u=S.who.id,me=STAFF[u],a=me.ac,cls=Object.keys(CLS).fi
 ACT.absToggle=d=>{const s=d.s;if(!teachesCls(S.who.id,ST[s].cls))throw new Error('담당 반이 아닙니다');const k=TODAY+'|'+s,on=!isAbs(s,TODAY);
  if(on)ABS.add(k);else ABS.delete(k);
  SES.filter(x=>x.cls===ST[s].cls&&x.on===TODAY&&COMP[x.id+'|'+s]).forEach(x=>{const c=COMP[x.id+'|'+s];if(on)Object.assign(c,{ac:'absent',mode:'individual'});else if(c.ac==='absent')delete c.ac});
- S.sheet=null;S.toast=on?`${ST[s].name} 결석으로 표시했어요. 이번 회차 집계에서 빠져요.`:`${ST[s].name} 결석 표시를 취소했어요`;S.undo={label:'되돌리기',act:'absToggle',s}};
+ S.sheet=null;S.toast=on?`${ST[s].name} 결석으로 표시했어요`:`${ST[s].name} 결석 표시를 취소했어요`;S.undo={label:'되돌리기',act:'absToggle',s}};
 ACT.stuMore=d=>{need(ST[d.s]&&teachesCls(S.who.id,ST[d.s].cls));S.moreS=d.s;S.sheet='stumore'};
 SHEETS.stumore=()=>{const s=S.moreS;if(!s||!ST[s])return '';const sl=slotOn(ST[s].cls,TODAY)||SLOT[ST[s].cls];return `<p class="t1">${esc(ST[s].name+nameTag(s))} 오늘 결석으로 표시할까요?</p><p class="sub">${sl.s} 수업</p><p class="sub">이번 회차 숙제·관찰에서 빠지고 보강을 제안할 수 있어요.</p><div class="cfm"><button class="btn" data-close="1">그대로 두기</button><button class="btn pri" data-act="absToggle" data-s="${s}">결석 표시</button></div>`};
 
@@ -2099,7 +2123,7 @@ function clsBook(c,ss){const n={};ss.forEach(s=>{const b=BOOK.find(x=>x.s===s&&x
 function consultLines(s){const o=OBS.filter(x=>x.s===s).sort((a,b)=>b.on.localeCompare(a.on)).slice(0,2),np=NP.find(p=>p.s===s&&p.status==='open');
  return [['최근 4주 숙제',hwTxt(hwSum(s,addD(TODAY,-28)))],['선생님이 확인한 변화',o.length?o.map(x=>`${md(x.on)} ${x.text}`).join(' / '):'아직 없음'],['다음 연습',np?np.text:'없음'],['보호자',linkText(s)]]}
 ACT.consultCopy=d=>{const s=d.s;if(!canSee(S.who,s))throw new Error('권한 없음');const lv=lvOf(s),t=`[${AC[ST[s].ac].name} ${CLS[ST[s].cls].name} ${ST[s].name} 상담 메모 ${md(TODAY)}]\n지금 ${nowTxt(s)} → 목표 ${lv.steps[lv.target]}(${lv.by})\n`+consultLines(s).map(([k,v])=>`${k}: ${v}`).join('\n');
- try{navigator.clipboard.writeText(t).catch(()=>{})}catch(_){}S.toast='상담 문구를 복사했어요 (발송 없음)'};
+ try{navigator.clipboard.writeText(t).catch(()=>{})}catch(_){}S.toast='상담 문구를 복사했어요'};
 /* 오늘 수업 카드 → 반 화면 이동 없이 수업 기록 시트 */
 ACT.quickRec=d=>{if(d.c&&!teachesCls(S.who.id,d.c))throw new Error('담당 반이 아닙니다');const bf=d.on&&d.c&&d.on<TODAY&&clsGap(d.c).miss.includes(d.on)?d.on:null;if(d.c&&!bf)need(recOk(d.c),'오늘은 이 반 수업이 없어요');
  if(S.recDraftC!==(d.c||null)||S.recOn!==bf){S.recDraft=null;S.recDraftC=null}S.recCls=d.c||null;S.recFix=!!d.c;S.recOn=bf;S.sheet='rec'};
@@ -2107,7 +2131,7 @@ ACT.recCls=d=>{need(teachesCls(S.who.id,d.c)&&recOk(d.c));S.recCls=d.c;S.recOn=n
 /* 기록 시트 숙제 확인 대상: 오늘 이전 마지막 숙제 회차 */
 const recHwSes=c=>SES.find(x=>x.cls===c&&x.hw&&x.on<TODAY);
 
-ACT.invCopy=d=>{const s=d.s;if(!canSee(S.who,s)||!INV[s])throw new Error('권한 없음');try{navigator.clipboard.writeText(invText(s)).catch(()=>{})}catch(_){}S.toast='안내 문구를 복사했어요 (발송 없음)';S.sheet='inv'};
+ACT.invCopy=d=>{const s=d.s;if(!canSee(S.who,s)||!INV[s])throw new Error('권한 없음');try{navigator.clipboard.writeText(invText(s)).catch(()=>{})}catch(_){}S.toast='안내 문구를 복사했어요';S.sheet='inv'};
 
 /* 마감 기본값 = 그 반의 다음 수업일 */
 function dueField(c){const d=clsNextReal(c,TODAY)||addD(TODAY,7),O=[];for(let x=d,i=0;x&&i<3;i++,x=clsNextReal(c,x))O.push(x);const fr=friOf(TODAY);if(!O.includes(fr))O.push(fr);O.sort();
@@ -2122,7 +2146,7 @@ function schgBlock(c){const L=SCHG.filter(x=>x.cls===c&&x.on>=TODAY&&!x.void).so
 ACT.schgOpen=d=>{need(canCls(S.who,'schedule',d.c));S.schC=d.c;S.schgConf=null;S.schgDone=null;S.sheet='schg'};
 ACT.schgBack=()=>{S.schgConf=null};
 ACT.schgCopy=d=>{const x=SCHG.find(y=>y.id===d.id);need(x&&canCls(S.who,'schedule',x.cls));try{navigator.clipboard.writeText(schgMsg(x)).catch(()=>{})}catch(_){}S.toast='안내 문구를 복사했어요'};
-ACT.schgDel=d=>{const x=SCHG.find(y=>y.id===d.id);need(x&&!x.void&&canCls(S.who,'schedule',x.cls));x.seenS=x.status==='pick'?[]:schgSids(x).filter(s=>NSEEN.has(schgKey(x,s)));x.seen=x.seenS.length?1:0;x.void=TODAY;x.vby=S.who.id;x.vq=seq++;S.toast=x.seen?'일정 변경을 취소했어요. 안내를 읽은 가족에게 원래 시간을 다시 알려요.':'일정 변경을 취소했어요. 원래 시간으로 보여요.'};
+ACT.schgDel=d=>{const x=SCHG.find(y=>y.id===d.id);need(x&&!x.void&&canCls(S.who,'schedule',x.cls));x.seenS=x.status==='pick'?[]:schgSids(x).filter(s=>NSEEN.has(schgKey(x,s)));x.seen=x.seenS.length?1:0;x.void=TODAY;x.vby=S.who.id;x.vq=seq++;S.toast=x.seen?'일정 변경을 취소했어요':'일정 변경을 취소했어요'};
 /* C8-15·60: 휴강은 확인 단계 뒤에 올림 · 올린 뒤 단체방용 변경 문구 + 앱 미연결 보호자 수 */
 const unlinkedN=c=>inCls(c).filter(s=>ST[s].link!=='active').length;
 const schgMsg=x=>{const c=x.cls,nx=x.kind==='cancel'?nextCls(c,x.on):null,ns=nx&&(slotOn(c,nx)||SLOT[c]);return `[${AC[CLS[c].ac].name} ${CLS[c].name}] ${md(x.on)}(${dow(x.on)}) `+(x.kind==='cancel'?`수업은 휴강이에요.${nx?` 다음 수업은 ${md(nx)}(${dow(nx)}) ${josa(ns.s,'이에요')}.`:''}`:x.kind==='move'?`수업 시간이 ${x.s}~${josa(x.e,'로')} 바뀌어요.`:`${x.s}~${x.e} 보강이 있어요.`)};
@@ -2143,27 +2167,27 @@ function schgSubmit(){const c=$('f_gc').value;need(canCls(S.who,'schedule',c));
 
 /* 상담: 원장·교사 원생 상세 목록 → 시간 확정 → 3줄 기록 */
 function consultList(s){if(!can(S.who,'consult',s))return '';const L=CONS.filter(x=>x.s===s).sort((a,b)=>b.at.localeCompare(a.at)),op=L.some(x=>['req','prop','fixed'].includes(x.status));
- return `<div class="card"><div class="u-dflex-jcspace-between-aicenter"><b>상담</b>${op?'':ST[s].link==='active'?`<button class="btn u-p0-12" data-act="consultOffer" data-s="${s}">상담 제안</button>`:'<span class="sub">보호자 연결 후 제안할 수 있어요</span>'}</div>${L.length?'':'<p class="sub u-mt6">학원이 먼저 시간 2개를 제안하면 보호자가 하나를 골라요</p>'}${L.map(x=>`<div class="u-mt10-pt10-bt1-solid-line"><p class="sub">${md(x.at)} ${x.offer?'학원 제안':'요청'} · 주제 ${esc(x.topic.join('·'))}</p>${x.status==='req'&&!can(S.who,'consultResp',s)?`<p class="u-m6-0">희망 ${x.slots.map(fmtSlot).join(', ')}</p><p class="sub ${dd(x.at,TODAY)>3?'st-alert':''}">${esc(TN(ST[s].cls))} 처리 중${dd(x.at,TODAY)>3?` · ${dd(x.at,TODAY)}일 미처리`:''}</p>`:x.status==='req'?`<p class="u-m6-0-0-fw700">희망 시간 중 하나로 확정</p><div class="slot2">${x.slots.map((t,i)=>csBusy(s,t)?`<button data-act="slotSel" data-id="${x.id}" data-i="${i}" aria-pressed="${selOf(x.id)===i}" class="busy">${esc(fmtSlot(t))} · 내 수업</button>`:`<button data-act="slotSel" data-id="${x.id}" data-i="${i}" aria-pressed="${selOf(x.id)===i}">${esc(fmtSlot(t))}</button>`).join('')}</div>${selOf(x.id)==null?'<p class="dhint">시간을 먼저 골라 주세요</p>':''}<button class="btn pri full" data-act="consultFix" data-id="${x.id}"${selOf(x.id)==null?' aria-disabled="true"':''}>이 시간으로 확정</button><p class="sub u-mt8">둘 다 어려우면 다른 시간 2개를 보내요</p><button class="btn full" data-act="consultPropOpen" data-id="${x.id}">다른 시간 제안</button>`
+ return `<div class="card"><div class="u-dflex-jcspace-between-aicenter"><b>상담</b>${op?'':ST[s].link==='active'?`<button class="btn u-p0-12" data-act="consultOffer" data-s="${s}">상담 제안</button>`:'<span class="sub">보호자 연결 후 제안할 수 있어요</span>'}</div>${L.length?'':'<p class="sub u-mt6">학원이 먼저 시간 2개를 제안하면 보호자가 하나를 골라요</p>'}${L.map(x=>`<div class="u-mt10-pt10-bt1-solid-line"><p class="sub">${md(x.at)} ${x.offer?'학원 제안':'요청'} · 주제 ${esc(x.topic.join('·'))}</p>${x.status==='req'&&!can(S.who,'consultResp',s)?`<p class="u-m6-0">희망 ${x.slots.map(fmtSlot).join(', ')}</p><p class="sub ${dd(x.at,TODAY)>3?'st-alert':''}">${esc(TN(ST[s].cls))} 선생님 답변 전${dd(x.at,TODAY)>3?` · ${dd(x.at,TODAY)}일 지났어요`:''}</p>`:x.status==='req'?`<p class="u-m6-0-0-fw700">희망 시간 중 하나로 확정</p><div class="slot2">${x.slots.map((t,i)=>csBusy(s,t)?`<button data-act="slotSel" data-id="${x.id}" data-i="${i}" aria-pressed="${selOf(x.id)===i}" class="busy">${esc(fmtSlot(t))} · 내 수업</button>`:`<button data-act="slotSel" data-id="${x.id}" data-i="${i}" aria-pressed="${selOf(x.id)===i}">${esc(fmtSlot(t))}</button>`).join('')}</div>${selOf(x.id)==null?'<p class="dhint">시간을 먼저 골라 주세요</p>':''}<button class="btn pri full" data-act="consultFix" data-id="${x.id}"${selOf(x.id)==null?' aria-disabled="true"':''}>이 시간으로 확정</button><p class="sub u-mt8">둘 다 어려우면 다른 시간 2개를 보내요</p><button class="btn full" data-act="consultPropOpen" data-id="${x.id}">다른 시간 제안</button>`
   :x.status==='prop'?`<p class="u-m6-0">보호자가 고르는 중 · 제안 ${x.alt.map(fmtSlot).join(', ')}</p>`
   :x.status==='fixed'?`<p class="u-m6-0">확정 · ${fmtSlot(x.slots[x.fix])}</p>${csPast(x)?`<button class="btn pri full" data-act="consultNoteOpen" data-id="${x.id}">상담 기록하기</button>`:'<p class="sub">상담이 끝나면 여기서 기록해요</p>'}`
   :x.status==='cancel'?`<p class="sub u-m6-0-0">취소됨 · ${x.cby==='parent'?'보호자':x.cby==='unlink'?'연결 해제로':'학원'}${x.cby==='unlink'?'':'이'} 취소</p>`
   :`<p class="u-m6-0-0">${esc(x.note[0])}</p><p class="u-m2-0-0">${esc(x.note[1])}</p><p class="u-m2-0-0-fw700">다음 연습 · ${esc(x.note[2])}</p>`}${['req','prop','fixed'].includes(x.status)&&(x.status!=='req'||can(S.who,'consultResp',s))?`<button class="tlink" data-act="cancelAsk" data-id="${x.id}">상담 취소</button>`:''}</div>`).join('')}</div>`}
 ACT.consultOpen=d=>{need(can(S.who,'consultReq',d.s));S.cS=d.s;S.sheet='creq'};
-ACT.consultFix=d=>{const x=CONS.find(y=>y.id===d.id);need(x&&can(S.who,'consultResp',x.s));need(x.status==='req');const i=d.i!=null?+d.i:selOf(x.id);if(i==null)throw new Error('시간을 먼저 골라 주세요');if(csBusy(x.s,x.slots[i])){S.cId=x.id;S.cBusyT=x.slots[i];S.sheet='csbusy';return}S.slotSel=null;x.status='fixed';x.fix=i;x.upd=TODAY;S.toast='상담 시간을 확정했어요. 보호자에게 알림이 가요.'};
+ACT.consultFix=d=>{const x=CONS.find(y=>y.id===d.id);need(x&&can(S.who,'consultResp',x.s));need(x.status==='req');const i=d.i!=null?+d.i:selOf(x.id);if(i==null)throw new Error('시간을 먼저 골라 주세요');if(csBusy(x.s,x.slots[i])){S.cId=x.id;S.cBusyT=x.slots[i];S.sheet='csbusy';return}S.slotSel=null;x.status='fixed';x.fix=i;x.upd=TODAY;S.toast='상담 시간을 확정했어요'};
 /* C9-03: 상담 확정 전 내 수업 겹침 확인(확정하지 않음 → 다른 시간 제안) */
 SHEETS.csbusy=()=>{const x=CONS.find(y=>y.id===S.cId);if(!x||x.status!=='req')return '';const t=S.cBusyT,[d,h]=t.split(' '),bz=tBusyCls(CLS[ST[x.s].cls].t,d,h,addMin(h,30));return `<p class="t1">내 수업과 겹쳐요</p><p class="sub">${esc(fmtSlot(t))} · ${esc(bz.map(c=>CLS[c].name).join(', '))} 수업 시간이에요. 확정하지 않았어요</p><div class="cfm"><button class="btn" data-close="1">닫기</button><button class="btn pri" data-act="consultPropOpen" data-id="${x.id}">다른 시간 제안</button></div>`};
 ACT.consultPropOpen=d=>{const x=CONS.find(y=>y.id===d.id);need(x&&x.status==='req'&&can(S.who,'consultResp',x.s));S.cId=x.id;S.sheet='cprop'};
-ACT.consultPick=d=>{const x=CONS.find(y=>y.id===d.id);need(x&&x.status==='prop'&&can(S.who,'consultReq',x.s));const i=d.i!=null?+d.i:selOf(x.id);if(i==null)throw new Error('시간을 먼저 골라 주세요');S.slotSel=null;x.slots=[...x.alt];x.fix=i;x.status='fixed';x.upd=TODAY;S.toast='상담 시간을 정했어요. 일정 탭에도 보여요.'};
-ACT.consultCancel=d=>{const x=CONS.find(y=>y.id===d.id),st=x&&can(S.who,'consult',x.s);need(x&&['req','prop','fixed'].includes(x.status)&&(st||can(S.who,'consultReq',x.s)));x.status='cancel';x.cby=st?'staff':'parent';x.upd=TODAY;S.sheet=null;S.toast=st?'상담을 취소했어요. 보호자에게 알림이 가요.':'상담 요청을 취소했어요. 학원 목록에도 반영돼요.'};
+ACT.consultPick=d=>{const x=CONS.find(y=>y.id===d.id);need(x&&x.status==='prop'&&can(S.who,'consultReq',x.s));const i=d.i!=null?+d.i:selOf(x.id);if(i==null)throw new Error('시간을 먼저 골라 주세요');S.slotSel=null;x.slots=[...x.alt];x.fix=i;x.status='fixed';x.upd=TODAY;S.toast='상담 시간을 정했어요'};
+ACT.consultCancel=d=>{const x=CONS.find(y=>y.id===d.id),st=x&&can(S.who,'consult',x.s);need(x&&['req','prop','fixed'].includes(x.status)&&(st||can(S.who,'consultReq',x.s)));x.status='cancel';x.cby=st?'staff':'parent';x.upd=TODAY;S.sheet=null;S.toast=st?'상담을 취소했어요':'상담 요청을 취소했어요'};
 function cpropSheet(x){return `<p class="t1">다른 시간 제안 · ${esc(ST[x.s].name)}</p><p class="sub">보호자 희망 ${x.slots.map(fmtSlot).join(', ')} · 가능한 시간 2개를 고르면 보호자가 하나를 골라요</p><form id="cprop"><div class="tgs">${consultSlots(x.s).filter(t=>!x.slots.includes(t)).map(t=>tgChip('f_cp',t,fmtSlot(t)+famMark(x.s,t))).join('')}</div>${famNote(x.s)}<div></div><button class="btn pri full u-mt16">제안 보내기</button></form>`}
-function cpropSubmit(){const x=CONS.find(y=>y.id===S.cId);need(x&&x.status==='req'&&can(S.who,'consultResp',x.s));const sl=[...document.querySelectorAll('[name=f_cp]:checked')].map(e=>e.value);if(sl.length!==2)throw new Error('제안할 시간을 2개 골라 주세요');need(!sl.some(t=>csBusy(x.s,t)),'내 수업과 겹치는 시간이 있어요');x.alt=sl;x.status='prop';x.upd=TODAY;S.toast='다른 시간을 제안했어요. 보호자가 고르면 확정돼요.'}
+function cpropSubmit(){const x=CONS.find(y=>y.id===S.cId);need(x&&x.status==='req'&&can(S.who,'consultResp',x.s));const sl=[...document.querySelectorAll('[name=f_cp]:checked')].map(e=>e.value);if(sl.length!==2)throw new Error('제안할 시간을 2개 골라 주세요');need(!sl.some(t=>csBusy(x.s,t)),'내 수업과 겹치는 시간이 있어요');x.alt=sl;x.status='prop';x.upd=TODAY;S.toast='다른 시간을 제안했어요'}
 /* C8-02: 확정 상담 시각이 지난 뒤에만 상담 기록 */
 const csPast=x=>x.status==='fixed'&&x.slots[x.fix]<=TODAY+' '+NOW;
 ACT.consultNoteOpen=d=>{const x=CONS.find(y=>y.id===d.id);need(x&&can(S.who,'consult',x.s));need(csPast(x),'상담이 끝난 뒤에 기록해요');S.cId=x.id;S.sheet='cnote'};
 function creqSheet(s){return `<p class="t1">상담 요청 · ${esc(acOf(s).name)}</p><p class="sub">희망 시간 2개와 주제를 골라요. 학원이 하나를 정해 알려줘요.</p><form id="creq"><label>희망 시간 (2개)</label><div class="tgs">${consultSlots(s).map(t=>tgChip('f_cs2',t,fmtSlot(t))).join('')}</div><label>주제</label><div class="tgs">${CTOP.map(t=>tgChip('f_ctp',t,t)).join('')}</div><button class="btn pri full u-mt16">요청하기</button></form>`}
 function cnoteSheet(x){return `<p class="t1">상담 기록 · ${esc(ST[x.s].name)}</p><p class="sub">${fmtSlot(x.slots[x.fix])} · 보호자 과목 화면에 그대로 보여요</p><form id="cnote"><label>나눈 이야기</label><input id="f_n1" required maxlength="60"><label>학원에서 본 모습</label><input id="f_n2" required maxlength="60"><label>합의한 다음 연습</label><input id="f_n3" required maxlength="60"><p class="sub u-m4-0-0">저장하면 담당 선생님 다음 수업 명단·아이·보호자 화면에 같은 문장으로 가요</p><button class="btn pri full u-mt16">저장</button></form>`}
-function creqSubmit(){const s=S.cS;need(can(S.who,'consultReq',s));const sl=[...document.querySelectorAll('[name=f_cs2]:checked')].map(x=>x.value),tp=[...document.querySelectorAll('[name=f_ctp]:checked')].map(x=>x.value);if(sl.length!==2)throw new Error('희망 시간을 2개 골라 주세요');if(!tp.length)throw new Error('주제를 하나 이상 골라 주세요');CONS.push({id:nid(),s,by:S.who.id,slots:sl,topic:tp,status:'req',at:TODAY});S.toast='상담을 요청했어요. 학원이 시간을 정하면 알려드려요.'}
-function cnoteSubmit(){const x=CONS.find(y=>y.id===S.cId);need(x&&can(S.who,'consult',x.s)&&csPast(x),'상담이 끝난 뒤에 기록해요');x.note=[$('f_n1').value.trim(),$('f_n2').value.trim(),$('f_n3').value.trim()];x.status='done';x.upd=TODAY;const o=promiseOf(x.s,promiseFromConsult(x));S.toast=`상담 기록 저장 · ${o&&o.on?dayWord(o.on)+' 수업 ':''}명단에 올라가요`}
+function creqSubmit(){const s=S.cS;need(can(S.who,'consultReq',s));const sl=[...document.querySelectorAll('[name=f_cs2]:checked')].map(x=>x.value),tp=[...document.querySelectorAll('[name=f_ctp]:checked')].map(x=>x.value);if(sl.length!==2)throw new Error('희망 시간을 2개 골라 주세요');if(!tp.length)throw new Error('주제를 하나 이상 골라 주세요');CONS.push({id:nid(),s,by:S.who.id,slots:sl,topic:tp,status:'req',at:TODAY});S.toast='상담을 요청했어요'}
+function cnoteSubmit(){const x=CONS.find(y=>y.id===S.cId);need(x&&can(S.who,'consult',x.s)&&csPast(x),'상담이 끝난 뒤에 기록해요');x.note=[$('f_n1').value.trim(),$('f_n2').value.trim(),$('f_n3').value.trim()];x.status='done';x.upd=TODAY;const o=promiseOf(x.s,promiseFromConsult(x));S.toast=o&&o.on?`${dayWord(o.on)} 수업에 상담 기록을 올렸어요`:'상담 기록을 저장했어요'}
 
 /* 일정 변경 시트: 종류별 필드 전환(휴강=날짜만, 시간 변경=시간, 보강=시간+대상) */
 function schgKind(){const k=$('f_gk')?.value;if(!k)return;$('g_time').hidden=k==='cancel';$('g_dc').hidden=k==='extra';$('g_dx').hidden=k!=='extra';$('g_tgt').hidden=k!=='extra';$('g_hint').textContent=k==='cancel'?'휴강은 날짜만 고르면 돼요':k==='move'?'그날만 시간이 바뀌어요':'보강 대상 학생에게만 일정이 생겨요'}
@@ -2174,7 +2198,7 @@ const csPending=ids=>CONS.filter(x=>x.status==='req'&&ids.includes(x.s)&&can(S.w
 function staffConsultCard(ids,skip){const rq=csPending(ids).filter(x=>x.id!==skip),fx=CONS.filter(x=>x.status==='fixed'&&ids.includes(x.s)&&can(S.who,'consult',x.s)&&x.slots[x.fix].slice(0,10)>=TODAY&&dd(TODAY,x.slots[x.fix].slice(0,10))<=7).sort((a,b)=>a.slots[a.fix].localeCompare(b.slots[b.fix]));if(!rq.length&&!fx.length)return '';
  /* C6-R2-5·6: 요약 줄 아래 '확인할 일' 블록 · 응답은 담당 교사(consultResp), 원장은 '…선생님 처리 중' 읽기 전용(3일 넘으면 강조) */
  const row=(x,k,t,sub,v)=>`<button class="lrow" data-stu="${x.s}"><span class="lr-k">${k}</span><span class="lr-t"><b>${esc(t)}</b><span>${esc(sub)}</span></span>${v}${ic('chev',16)}</button>`,cl=x=>CLS[ST[x.s].cls].name,late=x=>dd(x.at,TODAY)>3;
- const rv=x=>can(S.who,'consultResp',x.s)?(late(x)?'<span class="lr-v st-alert">확인 필요</span>':'<span class="lr-v act">시간 정하기</span>'):late(x)?`<span class="lr-v st-alert">${dd(x.at,TODAY)}일 미처리</span>`:`<span class="lr-v">${esc(TN(ST[x.s].cls).replace(/ 선생님$/,''))} 처리 중</span>`;
+ const rv=x=>can(S.who,'consultResp',x.s)?(late(x)?'<span class="lr-v st-alert">확인 필요</span>':'<span class="lr-v act">시간 정하기</span>'):late(x)?`<span class="lr-v st-alert">${dd(x.at,TODAY)}일 미처리</span>`:`<span class="lr-v">${esc(TN(ST[x.s].cls).replace(/ 선생님$/,''))} 확인 전</span>`;
  const own=rq.length&&!rq.some(x=>can(S.who,'consultResp',x.s));
  return lblH(own?`상담 요청 ${rq.length}건`:'확인할 일',own?'담당 선생님이 시간을 정해요':`${rq.length+fx.length}건`)+rq.map(x=>row(x,md(x.at),ST[x.s].name+' 보호자 상담 요청',cl(x)+' · 주제 '+x.topic.join('·'),rv(x))).join('')+fx.map(x=>{const [d,tm]=x.slots[x.fix].split(' ');return row(x,d===TODAY?'오늘':md(d),`상담 · ${ST[x.s].name} 보호자 ${tm}`,cl(x)+' · 주제 '+x.topic.join('·'),'')}).join('')}
 /* 일정 변경 날짜: 휴강·시간 변경 = 반의 다음 수업일 4회 칩, 보강 = 날짜 입력 + 요일 */
@@ -2197,12 +2221,12 @@ function clsDist(bt,ss){const n={},b0=BOOK.find(x=>x.t===bt),w=b0?unitWord(b0):'
 /* 원장 보호자 연결 일괄: 반별 초대 QR 1장 + 학생별 코드 가정통신문(인쇄). 1:1 코드는 예외용 */
 const bulkTargets=c=>inCls(c).filter(s=>ST[s].link==='none');
 function bulkInvCard(cls,ids){const L=cls.filter(c=>ids.some(s=>ST[s].cls===c));if(!L.length)return '';
- return `<div class="sec"><h3>반별 한 번에 초대</h3></div><div class="card list">${L.map(c=>{const n=bulkTargets(c).length;return `<div class="it"><div class="tx"><b>${esc(CLS[c].name)}</b><p class="sub">${n?`미연결 ${n}명`:(w=>w?`초대할 원생 없음 · 승인 대기 ${w}명`:'모두 연결됨')(inCls(c).filter(s=>ST[s].link==='pending').length)/* C7-B2 [UI] R2-11 */}</p></div>${n?`<button class="btn" data-act="bulkInv" data-c="${c}">가정통신문</button>`:''}</div>`}).join('')}</div>`}
+ return `<div class="sec"><h3>반별 한 번에 초대</h3></div><div class="card list">${L.map(c=>{const n=bulkTargets(c).length;return `<div class="it"><div class="tx"><b>${esc(CLS[c].name)}</b><p class="sub">${n?`미연결 ${n}명`:(w=>w?`초대할 원생 없음 · 승인 대기 ${w}명`:'모두 연결됨')(inCls(c).filter(s=>ST[s].link==='pending').length)/* C7-B2 [UI] R2-11 */}</p></div>${n?`<button class="btn" data-act="bulkInv" data-c="${c}">통신문 만들기</button>`:''}</div>`}).join('')}</div>`}
 ACT.bulkInv=d=>{const c=d.c;need(CLS[c]&&S.who.role==='owner'&&STAFF[S.who.id].ac===CLS[c].ac);const L=bulkTargets(c);need(L.length&&L.every(s=>can(S.who,'invite',s)));
  L.forEach(invEnsure);S.bulkC=c;S.sheet='bulkinv'};
 function bulkSheet(c){const a=CLS[c].ac,L=bulkTargets(c).filter(s=>INV[s]),code=invCode('cls|'+c).slice(0,6),u=L.length?L.map(s=>INV[s].until).sort()[0]:addD(TODAY,14);
  return `<div id="rpt"><p class="t1">가정통신문 · ${esc(AC[a].name)} ${esc(CLS[c].name)}</p><div class="card u-dflex-g14-aicenter">${qrSvg('cls|'+c,96)}<div><p class="sub">반 초대 QR · 교실 게시용</p><p class="u-m4-0-fw700">반 코드 ${esc(code)}</p><p class="sub">${md(u)}(${dow(u)})까지</p></div></div><p class="sub">반 코드는 학원과 반을, 아이 코드는 우리 아이를 확인해요.</p>`+
- L.map(s=>`<div class="slip"><b>${esc(ST[s].name)} 보호자님께</b><p class="u-m4-0">앱에서 QR을 찍거나 반 코드를 넣은 뒤, 아이 코드 <b class="num u-fs18-ls_12em">${esc(INV[s].code)}</b>${josaOnly(INV[s].code,'를')} 입력하면 연결돼요.</p><p class="sub">${md(INV[s].until)}(${dow(INV[s].until)})까지 · 본인인증 후 학원이 확인해요</p></div>`).join('')+`</div>`+
+ L.map(s=>`<div class="slip"><b>${esc(ST[s].name)} 보호자님께</b><p class="u-m4-0">앱에서 QR을 찍거나 반 코드를 넣은 뒤, 아래 아이 코드를 입력하면 연결돼요.</p><p class="num u-fs18-ls_12em u-m4-0">${esc(INV[s].code)}</p><p class="sub">${md(INV[s].until)}(${dow(INV[s].until)})까지 · 본인인증 후 학원이 확인해요</p></div>`).join('')+`</div>`+
  `<div class="noprint u-mt12"><p class="sub">${L.length}장 인쇄돼요</p><div class="cfm"><button class="btn" data-close="1">닫기</button><button class="btn pri" data-act="reportPrint">인쇄하기</button></div></div>`}
 
 /* 상담 취소: 텍스트 링크 → 확인 시트 */
@@ -2236,7 +2260,7 @@ function recSheet(){const my=Object.keys(CLS).filter(c=>CLS[c].t===S.who.id),okc
  const dv=last?last.prog:'';
  return `<p class="t1">수업 기록 · ${esc(CLS[c].name)}</p>${bf?`<p class="sub">${md(on)}(${dow(on)}) 수업 · 아직 안 쓴 기록이에요</p>`:rs&&rs.only?`<p class="sub">${rs.s} 보강 · ${esc(rs.only.map(s=>ST[s].name).join(', '))}</p>`:''}<form id="rec"><input type="hidden" id="f_cls" value="${c}"><input type="hidden" id="f_on" value="${on}">${S.recFix||okc.length<2||bf?'':`<div class="chips u-mt8">${okc.map(x=>`<button type="button" data-act="recCls" data-c="${x}" aria-pressed="${x===c}">${esc(CLS[x].name)}</button>`).join('')}</div>`}`+
  (hd?`<p class="blk-p">미리 작성한 기록이에요 · ${rs?rs.s:''} 수업이 시작되면 보호자에게 가요</p>`:'')+(bf?'':pre?`<p class="sub">관찰·숙제 확인은 수업이 시작된 뒤에 남겨요</p>`:recAllBlock(c,D))+
- `<details class="fold"${D.say||D.unk?' open':''}>${fsum('edit','말로 한마디로 채우기')}<textarea id="f_say" rows="2" maxlength="200" placeholder="${esc(X.say)}">${esc(D.say||'')}</textarea><button type="button" class="btn full u-mt6" data-act="sayDraft">초안 채우기</button>${D.unk&&D.unk.length?`<p class="sub u-mt6">반영 안 됨: ${esc(D.unk.join(', '))}</p>`:''}</details>`+
+ `<details class="fold"${D.say||D.unk?' open':''}>${fsum('edit','말로 한마디로 채우기')}<textarea id="f_say" rows="2" maxlength="200" placeholder="${esc(X.say)}">${esc(D.say||'')}</textarea><button type="button" class="btn full u-mt6" data-act="sayDraft">미리 채우기</button>${D.unk&&D.unk.length?`<p class="sub u-mt6">반영 안 됨: ${esc(D.unk.join(', '))}</p>`:''}</details>`+
  `<label for="f_prog">${bf?md(on)+' 진도':'오늘 진도'}</label><input id="f_prog" required maxlength="60" data-def="${esc(dv)}" value="${esc(D.prog!=null?D.prog:dv)}" placeholder="${esc(X.prog)}">${last?`<p class="sub u-mt6">지난번 진도 그대로예요</p><button type="button" class="frow" data-act="progInc">${ic('plus',18)}<span>다음 차시로</span></button>`:''}`+
  (np.length&&!pre?`<label>지난 수업 약속 <span class="sub u-fw400">모두 혼자로 채우고 다른 학생만 바꿔요</span></label><button type="button" class="chip u-mb6" data-act="allAlone">모두 혼자</button><div class="card u-bgapp-p4-12-m0">${np.map(([s,p])=>{const ab=abX(s),v=ab?'skip':(D.ob&&D.ob[p.id])||'';return `<div class="unit${D.ob&&D.ob[p.id]?' chg':''} u-fwwrap"><b class="u-w44">${esc(ST[s].name)}${noH(s)}</b><span class="sub u-fx1-minw120">${p.src==='consult'?'상담 약속 · ':''}${esc(p.text)}</span>${ab?'<span class="badge">결석</span>':`<span class="sg3 sm">${[['alone','혼자'],['with_help','도움'],['skip','못 봄']].map(([k,t])=>tgRadio('f_ob_'+p.id,k,t,v===k)).join('')}</span>`}</div>`}).join('')}</div>`:'')+
  (hs&&!pre?`<label>숙제 확인 <span class="sub u-fw400">${esc(hs.hw)}</span></label><button type="button" class="chip u-mb6" data-act="hcAll">모두 확인</button><div class="card u-bgapp-p4-12-m0">${ss.map(s=>{const cp=COMP[hs.id+'|'+s]||{},ab=cp.ac==='absent'||isAbs(s,hs.on)||abX(s),v=(D.hc&&D.hc[s])||(cp.ac&&cp.ac!=='absent'?cp.ac:'')||(cp.child==='done'?'checked':'');/* C9-36: 아이가 '다 했어요'면 '확인' 미리 선택(저장해야 확정) */return `<div class="unit${D.hc&&D.hc[s]?' chg':''} u-fwwrap"><b class="u-w44">${esc(ST[s].name)}${noH(s)}</b><span class="sub u-fx1-minw80">${cp.child?'아이: '+esc(CL[cp.child].replace(' 체크','')):''}</span>${ab?'<span class="badge">결석</span>':`<span class="sg3 sm">${[['checked','확인'],['partial','일부'],['missing','다음에']].map(([k,t])=>tgRadio('f_hc_'+s,k,t,v===k)).join('')}</span>`}</div>`}).join('')}</div>`:'')+
@@ -2269,7 +2293,7 @@ ACT.sayDraft=()=>{const D=recGrab(),t=(D.say||'').trim();if(!t)throw new Error('
   else if(!s&&/준비물|지참|챙겨/.test(x)){D.note=x.replace(/^준비물\s*(은|는)?\s*/,'').trim().slice(0,60);n++}
   else if(!s&&/차시|단원|진도/.test(x)){D.prog=x.replace(/^(오늘\s*)?진도\s*(는|은)?\s*/,'').trim().slice(0,60);n++}
   else unk.push(x)});
- D.unk=unk.length?unk:null;S.recDraft=D;S.recDraftC=c;S.toast=n?`초안 ${n}칸을 채웠어요`:'채울 내용을 찾지 못했어요'};
+ D.unk=unk.length?unk:null;S.recDraft=D;S.recDraftC=c;S.toast=n?`${n}칸을 미리 채웠어요`:'채울 내용을 찾지 못했어요'};
 /* 관찰 확인 1건(기록 시트) */
 /* C5-R2 사소: 반 머리 시간에 오늘 변경 반영 */
 const clsWhen=(c,d=TODAY)=>{const o=slotOn(c,d);return CLS[c].when+(o&&o.cancel?' · 오늘 휴강':o&&o.move?` · 오늘 ${o.s}~${josa(o.e,'로')} 변경`:'')};
@@ -2277,7 +2301,7 @@ const clsWhen=(c,d=TODAY)=>{const o=slotOn(c,d);return CLS[c].when+(o&&o.cancel?
 /* C8-12: 상담이 오늘 수업 시작 전에 끝났으면 오늘 수업(출석)에서도 확인 */
 const promiseDue=p=>{if(p.src!=='consult')return true;const o=promiseOf(p.s,p);if(!o||o.done||isAbs(p.s,TODAY))return false;if(o.on===TODAY)return true;const cs=CONS.find(x=>x.id===p.cid),t=cs&&cs.status==='done'&&cs.slots[cs.fix],sl=recSlot(p.cls);return !!(t&&sl&&t<TODAY+' '+sl.s&&(!sl.only||sl.only.includes(p.s)))};
 function obsConfirm(p,res){need(p&&p.status==='open'&&can(S.who,'record',p.s));need(promiseDue(p),'상담 약속은 확인 예정 수업에서 기록해요');const prev=OBS.filter(o=>o.s===p.s&&o.skill===p.skill).at(-1)||{task:'수업 과제',diff:'기본'};
- OBS.push({s:p.s,skill:p.skill,on:TODAY,res,task:prev.task,diff:prev.diff,help:res==='alone'?'없음':(p.help||'도움'),text:p.text.replace(/ 한 번 더 해보기$/,'')+(res==='alone'?' — 혼자 해냄':' — 도움받아 해냄'),cp:p.src==='consult'?p.id:undefined});p.status='confirmed';p.res=res;p.doneOn=TODAY}
+ OBS.push({s:p.s,skill:p.skill,on:TODAY,res,task:prev.task,diff:prev.diff,help:res==='alone'?'없음':(p.help||'도움'),text:p.text.replace(/ 한 번 더 해보기$/,'')+(res==='alone'?', 혼자 해냄':', 도움받아 해냄'),cp:p.src==='consult'?p.id:undefined});p.status='confirmed';p.res=res;p.doneOn=TODAY}
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='f_duek'&&$('f_due')){const c=$('f_cls').value,nx=clsNextReal(c,TODAY)||addD(TODAY,7),v=t.value==='fri'?friOf(TODAY):t.value==='next'?nx:$('f_due').value;$('f_due').value=v;$('g_due').hidden=t.value!=='pick';$('f_dow').textContent=`${md(v)}(${dow(v)})`+(v===nx?' · 다음 수업':'')}});
 
 /* ===== C4-B1 [SYS] ===== */
@@ -2302,7 +2326,7 @@ FORMS.tchg=()=>{const c=S.tcC;need(c&&CLS[c]&&S.who.role==='owner'&&STAFF[S.who.
  C.t=t;C.tFrom=TODAY;S.sheet=null;S.tcC=null;S.toast=`담당을 ${josa(STAFF[t].name,'로')} 바꿨어요`};
 /* 원장 연결 탭: 연결된 보호자 · 해제 */
 function linkedList(ids){const L=ids.filter(s=>ST[s].link==='active');if(!L.length)return '';
- return `<div class="sec"><h3>연결된 보호자</h3><span>${L.length}명</span></div><div class="card list">${L.map(s=>`<div class="it"><div class="tx"><b>${esc(ST[s].name)}</b><p class="sub">${esc(CLS[ST[s].cls].name)}</p></div><button class="btn" data-act="unlinkAsk" data-s="${s}">연결 해제</button></div>`).join('')}</div>`}
+ return `<div class="sec"><h3>연결된 보호자</h3><span>${L.length}명</span></div><div class="card list">${L.map(s=>`<button class="lrow" data-stu="${s}"><span class="lr-t"><b>${esc(ST[s].name)}</b><span>${esc(CLS[ST[s].cls].name)}</span></span>${ic('chev',16)}</button>`).join('')}</div>`}
 /* 반별 최근 2주 아직 안 쓴 수업(지난 수업일 중 SES 없는 날) — C8-59: 반 요일만·반을 만든 날(또는 첫 기록) 이전 제외 */
 const clsStart=c=>CLS[c].at||(SES.some(x=>x.cls===c)?'0000':TODAY);
 function clsGap(c){const L=[],st=clsStart(c);for(let i=13;i>=0;i--){const d=addD(TODAY,-i),o=slotOn(c,d);if(!o||o.cancel||d<st)continue;/* C8 추가: 오늘 회차는 '기록 대기'(교사 홈)로만 — 교사·원장 '안 쓴 수업' 같은 기준(지난 날만) */if(d>=TODAY)continue;L.push(d)}const miss=L.filter(d=>!SES.some(x=>x.cls===c&&x.on===d));return {n:L.length,miss}}
@@ -2317,7 +2341,7 @@ ACT.obAll=()=>{need(0,'‘혼자’는 본 학생만 직접 눌러요');const D=
 ACT.consultOffer=d=>{need(can(S.who,'consult',d.s)&&ST[d.s].link==='active');need(!CONS.some(x=>x.s===d.s&&['req','prop','fixed'].includes(x.status)),'이미 진행 중인 상담이 있어요');S.cS=d.s;S.sheet='coffer'};
 function cofferSheet(s){return `<p class="t1">상담 제안 · ${esc(ST[s].name)} 보호자</p><p class="sub">가능한 시간 2개와 주제를 고르면 보호자가 하나를 골라 확정해요</p><form id="coffer"><label>제안 시간 (2개)</label><div class="tgs">${consultSlots(s).map(t=>tgChip('f_co',t,fmtSlot(t)+famMark(s,t))).join('')}</div>${famNote(s)}<label>주제</label><div class="tgs">${CTOP.map(t=>tgChip('f_cot',t,t)).join('')}</div><button class="btn pri full u-mt16">제안 보내기</button></form>`}
 function cofferSubmit(){const s=S.cS;need(can(S.who,'consult',s)&&ST[s].link==='active');need(!CONS.some(x=>x.s===s&&['req','prop','fixed'].includes(x.status)),'이미 진행 중인 상담이 있어요');const sl=[...document.querySelectorAll('[name=f_co]:checked')].map(x=>x.value),tp=[...document.querySelectorAll('[name=f_cot]:checked')].map(x=>x.value);if(sl.length!==2)throw new Error('제안할 시간을 2개 골라 주세요');need(!sl.some(t=>csBusy(s,t)),'내 수업과 겹치는 시간이 있어요');if(!tp.length)throw new Error('주제를 하나 이상 골라 주세요');
- CONS.push({id:nid(),s,by:S.who.id,offer:1,slots:sl,alt:sl,topic:tp,status:'prop',at:TODAY,upd:TODAY});S.toast='상담 시간을 제안했어요. 보호자가 고르면 확정돼요.'}
+ CONS.push({id:nid(),s,by:S.who.id,offer:1,slots:sl,alt:sl,topic:tp,status:'prop',at:TODAY,upd:TODAY});S.toast='상담 시간을 제안했어요'}
 /* 감사2-8: 가족 가능 시간 마스크(동의한 가족만, 겹침 여부만) */
 /* C8-03: 교사 표시 = 보호자 겹침(famClash, 같은 학원 수업 제외)과 같은 집합 · 길이는 후보 시간 전체 */
 const famHit=(s,d,a,b)=>{if(!famShare(s))return false;const ks=GU[guOf(ST[s].kid)].kids;return famClash(ks,d,a,b,CLS[ST[s].cls].ac).length>0};
@@ -2345,18 +2369,18 @@ const mkCandList=c=>{const sl=SLOT[c],len=_m(sl.e)-_m(sl.s),L=[];for(let i=1;L.l
 ACT.mkOpen=d=>{need(ST[d.s]&&canCls(S.who,'schedule',ST[d.s].cls));S.mkS=d.s;S.mkSel=null;S.mkConf=null;S.sheet='mkup'};
 SHEETS.mkup=()=>{const s=S.mkS;if(!s||!ST[s])return '';const c=ST[s].cls,sel=S.mkSel||[],C=S.mkConf;
  if(C)return `<p class="t1">이 시간으로 보호자에게 물어볼까요?</p><p class="sub">${esc(ST[s].name)} 보호자가 ${C.length>1?'가족 일정을 보고 하나를 고르면':'괜찮다고 하면'} 보강이 정해져요. 그 전에는 확정이 아니에요.</p><div class="clist">${C.map(x=>`<div class="lrow ro"><span class="lr-k">${md(x.on)}(${dow(x.on)})</span><span class="lr-t"><b>${x.s}~${x.e}</b></span></div>`).join('')}</div><form id="mkup"><input type="hidden" id="f_mkok" value="1"><div class="cfm"><button type="button" class="btn" data-act="mkBack">다시 고르기</button><button class="btn pri">보내기</button></div></form>`;
- return `<p class="t1">보강 제안 · ${esc(ST[s].name)}</p><p class="sub">후보 1~3개 · 보호자가 가족 일정을 보고 골라요. 학원에는 고른 시간만 와요.</p><form id="mkup"><div class="tgs">${mkCandList(c).map(x=>{const v=`${x.on} ${x.s} ${x.e}`,on=sel.includes(v),off=!on&&sel.length>=3;return tgChip('f_mk',v,`${md(x.on)}(${dow(x.on)}) ${x.s}`+famMark(s,x.on+' '+x.s,x.e)).replace('<input',`<input${on?' checked':''}${off?' disabled':''}`)}).join('')}</div><p class="sub u-mt6" id="mkn" aria-live="polite">${sel.length?sel.length+'개 골랐어요'+(sel.length>=3?' · 최대 3개':''):'1~3개 골라요'}</p>${famNote(s)}<button class="btn pri full u-mt16">다음</button></form>`};
+ return `<p class="t1">보강 제안 · ${esc(ST[s].name)}</p><p class="sub">후보 1~3개 · 보호자가 가족 일정을 보고 골라요. 학원에는 고른 시간만 와요.</p><form id="mkup"><p class="sub u-fs13 u-m6-0-0" id="mkn" aria-live="polite">3개까지 고를 수 있어요</p><div class="tgs g2">${mkCandList(c).map(x=>{const v=`${x.on} ${x.s} ${x.e}`,on=sel.includes(v),off=!on&&sel.length>=3;return tgChip('f_mk',v,`${md(x.on)}(${dow(x.on)}) ${x.s}`+famMark(s,x.on+' '+x.s,x.e)).replace('<input',`<input${on?' checked':''}${off?' disabled':''}`)}).join('')}</div>${famNote(s)}<button class="btn pri full u-mt16">다음</button></form>`};
 ACT.mkBack=()=>{S.mkConf=null};
 FORMS.mkup=()=>{const s=S.mkS;need(s&&ST[s]&&canCls(S.who,'schedule',ST[s].cls));S.keepSheet=1;
  if(!S.mkConf){const C=[...document.querySelectorAll('[name=f_mk]:checked')].map(e=>{const [on,a,b]=e.value.split(' ');return {on,s:a,e:b}});S.mkSel=C.map(x=>`${x.on} ${x.s} ${x.e}`);if(!C.length)throw new Error('보강 시간을 1개 이상 골라 주세요');if(C.length>3)throw new Error('보강 후보는 3개까지예요');S.mkConf=C;return}
- const C=S.mkConf,c0=C[0];SCHG.filter(y=>y.mk&&y.status==='pick'&&!y.void&&y.sids.includes(s)).forEach(y=>{y.void=TODAY;y.vby=S.who.id;y.vq=seq++;y.vwhy='redo'});SCHG.push({id:nid(),cls:ST[s].cls,kind:'extra',mk:1,cands:C,status:'pick',on:c0.on,s:c0.s,e:c0.e,sids:[s],at:TODAY,by:S.who.id});S.mkS=null;S.mkConf=null;S.mkSel=null;S.keepSheet=0;S.toast=`보강 ${C.length>1?'후보 '+C.length+'개를':'시간을'} 보호자에게 보냈어요. 보호자가 고르면 시간만 알려 드려요.`};
+ const C=S.mkConf,c0=C[0];SCHG.filter(y=>y.mk&&y.status==='pick'&&!y.void&&y.sids.includes(s)).forEach(y=>{y.void=TODAY;y.vby=S.who.id;y.vq=seq++;y.vwhy='redo'});SCHG.push({id:nid(),cls:ST[s].cls,kind:'extra',mk:1,cands:C,status:'pick',on:c0.on,s:c0.s,e:c0.e,sids:[s],at:TODAY,by:S.who.id});S.mkS=null;S.mkConf=null;S.mkSel=null;S.keepSheet=0;S.toast=`보강 ${C.length>1?'후보 '+C.length+'개를':'시간을'} 보냈어요`};
 /* R1-2 숙제 교체: 이전 숙제는 prevHw로 남기고 확인 상태(아이 체크·학원 확인) 초기화, 결석·등록 전 표시는 유지 */
 ACT.hwChgOpen=d=>{const x=SES.find(y=>y.id===d.id);need(x&&x.hw&&S.who.role==='teacher'&&teachesCls(S.who.id,x.cls));need(!hwLate(x),'마감이 지난 숙제는 바꾸지 않고 새 숙제로 내요');S.hwId=x.id;S.sheet='hwchg'};
 SHEETS.hwchg=()=>{const x=SES.find(y=>y.id===S.hwId);if(!x)return '';return `<p class="t1">숙제 바꾸기 · ${esc(CLS[x.cls].name)}</p><p class="sub">지금 ${esc(x.hw)} (${md(hwDue(x))}까지) · 바꾸면 아이 체크·학원 확인을 새로 받아요</p><form id="hwchg"><label for="f_hwn">새 숙제</label><input id="f_hwn" required maxlength="40" placeholder="예: 익힘책 26쪽"><label for="f_due">새 마감 (기본 다음 수업)</label>${dueField(x.cls)}<button class="btn pri full u-mt16">숙제 바꾸기</button></form><button class="tlink u-dblock-m8-auto-0" data-act="hwDel" data-id="${x.id}">숙제 취소</button>`};
 /* 숙제 삭제(취소): 숙제 목록·마감·알림에서 빠지고 보호자·아이에게 '숙제 취소' 1건 (GUIDE9 6절 숙제 정정·삭제) */
 ACT.hwDel=d=>{const x=SES.find(y=>y.id===d.id);need(x&&x.hw&&S.who.role==='teacher'&&teachesCls(S.who.id,x.cls));need(!hwLate(x),'마감이 지난 숙제는 그대로 남겨요');x.prevDue=hwDue(x);x.prevHw=x.hw;x.hw=null;x.hwDel=TODAY;x.hwAt=TODAY;x.hq=seq++;x.hwBy=S.who.id;x.rev=(x.rev||1)+1;S.hwId=null;S.sheet=null;S.toast=`${x.prevHw} 숙제를 취소했어요`};
 FORMS.hwchg=()=>{const x=SES.find(y=>y.id===S.hwId);need(x&&S.who.role==='teacher'&&teachesCls(S.who.id,x.cls));const v=$('f_hwn').value.trim();if(!v)throw new Error('새 숙제를 적어 주세요');if(v===x.hw)throw new Error('지금 숙제와 같아요');const nd=($('f_due')||{}).value||nextCls(x.cls,TODAY)||addD(TODAY,7);if(nd<TODAY)throw new Error('마감은 오늘 이후로 골라 주세요');x.prevDue=hwDue(x);x.due=nd;x.duek=nd===clsNextReal(x.cls,TODAY)?'next':null;x.dueFrom=TODAY;
- x.prevHw=x.hw;x.hw=v;x.hwAt=TODAY;x.hq=seq++;x.hwBy=S.who.id;x.rev=(x.rev||1)+1;Object.keys(COMP).filter(k=>k.startsWith(x.id+'|')).forEach(k=>{const c=COMP[k];if(c.pre||c.ac==='absent')return;delete c.child;delete c.ac;delete c.mode});S.hwId=null;S.toast=`숙제를 바꿨어요 · ${x.prevHw} 대신 ${v}. 아이·보호자에게 알려요.`};
+ x.prevHw=x.hw;x.hw=v;x.hwAt=TODAY;x.hq=seq++;x.hwBy=S.who.id;x.rev=(x.rev||1)+1;Object.keys(COMP).filter(k=>k.startsWith(x.id+'|')).forEach(k=>{const c=COMP[k];if(c.pre||c.ac==='absent')return;delete c.child;delete c.ac;delete c.mode});S.hwId=null;S.toast='숙제를 바꿨어요'};
 /* 원장: 자기 학원 변경 이력(일정 변경·취소·보강·숙제 교체) — 최근 8건 */
 function chgHist(a){const who=u=>STAFF[u]?STAFF[u].name.replace(/ 선생님$/,''):u==='parent'?'보호자':'';
  /* C6-R2-2: 한 줄 = 날짜(lr-k) · 무엇(굵게) · 누가(+결과 1개) */
@@ -2466,8 +2490,8 @@ FORMS.rec=()=>{const c=$('f_cls').value;need(teachesCls(S.who.id,c),'담당 반�
  if(recPre(c)&&(obN||hcN))fail('관찰·숙제 확인은 수업이 시작된 뒤에 남겨요');
  if(!obN&&!hcN&&!D.all&&!P.abs.length&&!P.tm&&!progCh&&!P.hw&&!P.next&&!noteCh&&!P.np&&!P.exam&&!P.ue&&!bf)fail('아직 기록한 내용이 없어요. 오늘 진도를 고치거나 학생을 골라 주세요');
  const cnt=`${P.abs.length?' · 결석 '+P.abs.length+'명':''}${obN?' · 관찰 '+obN+'건':''}${hcN?' · 숙제 확인 '+hcN+'명':''}`;
- if(rs&&NOW<rs.s){const h=heldOf(c);if(h){h.P=P;h.at=NOW}else HELD.push({id:nid(),cls:c,on:TODAY,by:S.who.id,P,at:NOW});S.recDraft=null;S.recDraftC=null;S.toast=`미리 저장했어요. ${rs.s}에 보호자에게 가요`;return}
- const r=recCommit(P);S.recDraft=null;S.recDraftC=null;S.recOn=null;S.toast=bf?`${md(on)} 기록을 저장했어요`:`저장했어요${r.obN?' · 관찰 '+r.obN+'건':''}${r.hn?' · 숙제 확인 '+r.hn+'명':''}`};
+ if(rs&&NOW<rs.s){const h=heldOf(c);if(h){h.P=P;h.at=NOW}else HELD.push({id:nid(),cls:c,on:TODAY,by:S.who.id,P,at:NOW});S.recDraft=null;S.recDraftC=null;S.toast='미리 저장했어요';return}
+ const r=recCommit(P);S.recDraft=null;S.recDraftC=null;S.recOn=null;S.toast=bf?`${md(on)} 기록을 저장했어요`:`저장했어요${r.obN?' 관찰 '+r.obN+'건':''}${r.hn?' 숙제 확인 '+r.hn+'명':''}`};
 function recCommit(P){const c=P.cls,sv=S.who;S.who={role:'teacher',id:P.by};try{
  const who=(P.only||inCls(c)).filter(s=>ST[s]&&!ST[s].left);
  (P.abs||[]).forEach(s=>{if(ST[s]&&ST[s].cls===c)ABS.add(P.on+'|'+s)});
@@ -2494,7 +2518,7 @@ function reviewCard(my){const L0=my.filter(c=>{const o=recSlot(c);return o&&!SES
  return `<section class="card u-bgapp" aria-label="다음 수업"><p class="sub u-m0">${when} · ${esc(CLS[c].name)}${o.only?' 보강 '+esc(o.only.map(s=>ST[s].name).join(', ')):''}</p>${L.map(([k,v])=>`<p class="rv"><b>${esc(k)}</b> ${esc(v)}</p>`).join('')||'<p class="rv">지난 기록이 없어요 · 첫 수업이에요</p>'}<button class="btn pri full u-mt10" data-act="quickRec" data-c="${c}">${hd?'미리 작성 고치기':NOW<o.s?'미리 기록하기':'기록하기'}</button></section>`}
 
 /* ===== R1-1-2 보강: 후보 3개 넘게 못 고름 · 오류에도 선택 유지 · 1개여도 확인 · 언제나 보호자 수락 ===== */
-document.addEventListener('change',e=>{const t=e.target;if(t.name!=='f_mk')return;const L=[...document.querySelectorAll('[name=f_mk]')],n=L.filter(x=>x.checked).length;S.mkSel=L.filter(x=>x.checked).map(x=>x.value);L.forEach(x=>{if(!x.checked){x.disabled=n>=3;x.closest('.tg')?.classList.toggle('off',n>=3)}});const h=$('mkn');if(h)h.textContent=n?`${n}개 골랐어요${n>=3?' · 최대 3개':''}`:'1~3개 골라요'});
+document.addEventListener('change',e=>{const t=e.target;if(t.name!=='f_mk')return;const L=[...document.querySelectorAll('[name=f_mk]')],n=L.filter(x=>x.checked).length;S.mkSel=L.filter(x=>x.checked).map(x=>x.value);L.forEach(x=>{if(!x.checked){x.disabled=n>=3;x.closest('.tg')?.classList.toggle('off',n>=3)}});});
 
 /* ===== R1-1-3 연결 승인 근거: 요청 보호자 이름·관계·연락처 끝자리·요청 경로를 모든 학원에서 같은 줄로 · 과거 기록 공개 범위 선택 ===== */
 /* reqInfo({fam,k,how,at}) → '지우·지안 보호자(엄마) · 연락처 끝 0001 · 초대 코드 · 12/1 요청' */
@@ -2507,12 +2531,12 @@ const visRadios=()=>`<label>보호자에게 보일 기록</label><div class="sg3
 const visApply=s=>{const v=(document.querySelector('[name=f_vis]:checked')||{}).value;if(v==='from')ST[s].vis=TODAY;else delete ST[s].vis;return v==='from'};
 SHEETS.apprv=()=>{const s=S.apS;if(!s||!ST[s]||!can(S.who,'approve',s)||ST[s].link!=='pending')return '';const st=ST[s],k=KIDS[st.kid],gm=k&&gradeNote(st.cls,k.grade);
  return `<p class="t1">${esc(st.name)} 보호자 연결 승인</p><p class="sub">${esc(CLS[st.cls].name)}${st.no?' · '+esc(st.no):''}</p><div class="card u-bgapp-p4-12-m0"><p class="rv"><b>요청</b> ${esc(reqInfo(stReq(s)))}</p>${k?`<p class="rv"><b>보호자가 등록한 아이</b> ${esc(k.name)} · 초${k.grade}${gm?` · <span class="st-warn">${esc(gm)}</span>`:''}</p>`:''}</div><form id="apprv">${visRadios()}<button class="btn pri full u-mt16">승인</button></form><button class="tlink u-dblock-m8-auto-0" data-close="1">나중에</button>`};
-FORMS.apprv=()=>{const s=S.apS;need(s&&can(S.who,'approve',s)&&ST[s].link==='pending');ST[s].link='active';const from=visApply(s);S.apS=null;S.toast=`${ST[s].name} 연결을 승인했어요. ${from?'오늘부터 기록이':'지난 기록부터'} 보호자 화면에 보여요.`};
+FORMS.apprv=()=>{const s=S.apS;need(s&&can(S.who,'approve',s)&&ST[s].link==='pending');ST[s].link='active';const from=visApply(s);S.apS=null;S.toast=`${ST[s].name} 연결을 승인했어요`};
 const pendLine=s=>reqInfo(stReq(s));
 
 /* ===== R1-1-6 동명이인·학년-반 경고: 첫 제출은 경고(명부 번호·보호자 끝자리로 구분), 같은 내용으로 한 번 더 누르면 진행 ===== */
 function dupGate(kind,a,c,name,grade){const same=inCls(c).filter(s=>ST[s].name===name),cg=CLS[c].grade,gm=cg&&String(cg).length===1&&+cg!==+grade,key=[kind,c,name].join('|');
- S.gWarn=gm?` · 초${cg} 반에 ${josa('초'+grade,'로')} 넣었어요`:'';
+ S.gWarn=gm?'1':'';
  /* C8 추가: 원생 추가도 학년-반이 다르면 확인 단계(첫 탭은 막고 입력 유지) */const gg=gm;if((!same.length&&!gg)||S.dupOk===key){S.dupOk=null;return S.gWarn?' · 학년 다름 확인함':''}S.dupOk=key;S.keepSheet=1;
  const dm=same.length?`${CLS[c].name}에 이미 ‘${name}’ ${same.length}명(${same.map(s=>(ST[s].no||'번호 없음')+' · '+stTelTxt(s)).join(', ')})이 있어요`:'';
  throw new Error([dm,gg?`${josa(CLS[c].name,'은')} 초${cg} 반인데 ${josa(name,'은')} ${josa('초'+grade,'예요')}`:''].filter(Boolean).join(' · ')+' · 맞으면 한 번 더 눌러요')}
@@ -2576,7 +2600,7 @@ function deniedTop(){const t=S.stack.at(-1);if(!t||!S.who)return false;const w=S
  return false}
 const denyNext=r=>`<div class="u-mt14">${r==='parent'?'<button class="btn pri full" data-sheet="code">초대 코드 입력</button>':r==='teacher'?'<button class="btn pri full" data-tab="1">내 반 학생 보기</button>':r==='owner'?'<button class="btn pri full" data-tab="1">원생 목록</button>':'<button class="btn pri full" data-tab="0">오늘 화면으로</button>'}</div>`;
 /* 학기 리포트 시트(보호자) · 인쇄 한 장 */
-function reportSheet(k){return reportHtml(reportOf(k))+`<div class="bt2 noprint u-mt12"><button class="btn pri" data-act="reportPrint">인쇄하기</button><button class="btn" data-close="1">닫기</button></div>`}
+function reportSheet(k){return reportHtml(reportOf(k))+`<div class="bt2 noprint u-mt12"><button class="btn" data-close="1">닫기</button><button class="btn pri" data-act="reportPrint">인쇄하기</button></div>`}
 ACT.reportOpen=d=>{const k=d.k||S.kid;need(S.who&&S.who.role==='parent'&&GUARD.cur.kids.includes(k));S.rK=k;S.sheet='report'};
 ACT.reportPrint=()=>{setTimeout(()=>{try{window.print()}catch(_){}},50)};
 /* 렌더 예외 → 흰 화면 대신 복구 카드 */
@@ -2586,7 +2610,7 @@ function recKeepApply(){const k=S.recKeep;if(!k||S.sheet!=='rec'||!$('rec'))retu
 function render(){try{compPre();heldFlush();/* C8 추가 C8-17: 교사·원장 화면도 같은 TEST·BOOK(기록의 시험·단원 끝) */if(typeof sesSync==='function')sesSync();renderInner();recKeepApply();histSync();if($('recSum'))$('recSum').textContent=recSumText()}catch(err){console.error(err);const msg=String(err&&err.message||err),h=[...msg].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36).toUpperCase().slice(-4);S.err={code:'E-'+h,at:md(TODAY)+' '+NOW,msg,who:S.who?S.who.role:'-',view:(S.stack.at(-1)||{}).kind||'tab'+S.tab};
  let tabs=[];try{const r=S.who.role,st=S.stack;S.stack=[];try{tabs=(r==='parent'?parentApp():r==='kid'?kidApp():r==='teacher'?teacherApp():ownerApp()).tabs||[]}finally{S.stack=st}}catch(_){}
  $('scr').innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="top">${S.stack.length?`<button class="btn u-minh38-p0-10" data-back aria-label="뒤로">${ic('back',18)}</button>`:''}<p class="t1 u-m0">문제가 생겼어요</p></div><div class="main" id="main"><div class="card u-mt24-tacenter" role="alert"><p class="t1">화면을 불러오지 못했어요</p><p class="sub">입력한 내용은 이 폰에 저장돼 있어요. 다시 시도하거나 아래 탭으로 이동해요.</p><p class="sub u-mt8" id="errcode">오류 코드 <b>${esc(S.err.code)}</b> · ${esc(S.err.at)}</p><div class="bt2 u-mt14"><button class="btn pri" data-act="retry">다시 시도</button><button class="btn" data-restart>처음으로</button></div><button class="btn full u-mt8" data-act="errCopy">오류 내용 복사</button></div></div>${tabs.length?`<nav class="tabbar">${tabs.map(([k,n],i)=>`<button data-tab="${i}" aria-pressed="${i===S.tab}">${ic(k,24)}${esc(n)}</button>`).join('')}</nav>`:''}${S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:''}`}}
-ACT.errCopy=()=>{const e=S.err||{};const t=`[시제품 오류 ${e.code}] ${e.at} · 역할 ${e.who} · 화면 ${e.view} · ${e.msg}`;S.errText=t;try{navigator.clipboard.writeText(t).catch(()=>{})}catch(_){}S.toast='오류 내용을 복사했어요 · 문의할 때 붙여 넣어 주세요'};
+ACT.errCopy=()=>{const e=S.err||{};const t=`[시제품 오류 ${e.code}] ${e.at} · 역할 ${e.who} · 화면 ${e.view} · ${e.msg}`;S.errText=t;try{navigator.clipboard.writeText(t).catch(()=>{})}catch(_){}S.toast='오류 내용을 복사했어요'};
 ACT.retry=()=>{S.stack=[];S.sheet=null;S.menu=false};
 /* C8-34(R-10): '추가'는 추가할 것이 있는 탭에서만(보호자 오늘·일정, 원장 홈·반 관리, 교사 홈) — 성장·현황 탭엔 없음 */
 const addCtx=r=>r==='parent'?true:r==='owner'?S.tab<=1:r==='teacher'?S.tab===0:false;
@@ -2614,7 +2638,7 @@ function renderInner(){
   :S.sheet==='coffer'&&S.cS&&ST[S.cS]&&can(S.who,'consult',S.cS)?cofferSheet(S.cS)
   :S.sheet&&SHEETS[S.sheet]?SHEETS[S.sheet]()
   :S.sheet==='code'?`<p class="t1">초대 코드 입력</p><p class="sub">학원 코드·반 코드·아이 코드 중 받은 6자리를 넣어요.</p><form id="code"><label for="f_code" class="vh">초대 코드</label><input id="f_code" required placeholder="예: AB12CD" maxlength="6" autocapitalize="characters"><button class="btn pri full u-mt16">연결 요청</button></form>`:'';
- /* C8-47: 프로필 메뉴는 딤 위에, 로그아웃은 맨 아래 별도 묶음 */const menu=S.menu?`<button class="menu-dim" data-menu aria-label="메뉴 닫기"></button><div class="menu">${r==='parent'?GUARD.cur.kids.map(x=>`<button data-kid="${x}">${esc(KIDS[x].name)} 보기</button>`).join('')+`<button data-sheet="addkid">아이 추가</button><button data-act="kidMode">${esc(KIDS[S.kid].name)} 아이 모드로 넘기기</button><button data-sheet="links">학원 연결 관리</button>`:''}${!S.kidLock&&r!=='kid'&&vlMine().length?`<button data-sheet="vlinks">보낸 열람 링크 ${vlMine().length}개</button>`:''}${DEV&&!S.kidLock?'<button data-act="resetData">시제품 데이터 초기화 (개발 모드)</button>':''}<hr class="menu-sep">${S.kidLock?'<button data-sheet="kidback">보호자로 돌아가기</button>':'<button data-restart>로그아웃</button>'}</div>`:'';
+ /* C8-47: 프로필 메뉴는 딤 위에, 로그아웃은 맨 아래 별도 묶음 */const menu=S.menu?`<button class="menu-dim" data-menu aria-label="메뉴 닫기"></button><div class="menu">${r==='parent'?GUARD.cur.kids.map(x=>`<button data-kid="${x}">${esc(KIDS[x].name)} 보기</button>`).join('')+`<button data-sheet="addkid">아이 추가</button><button data-act="kidMode">${esc(KIDS[S.kid].name)} 아이 모드로 넘기기</button><button data-sheet="links">학원 연결 관리</button><button data-sheet="notiinfo">알림 안내</button>`:''}${!S.kidLock&&r!=='kid'&&vlMine().length?`<button data-sheet="vlinks">보낸 열람 링크 ${vlMine().length}개</button>`:''}${DEV&&!S.kidLock?'<button data-act="resetData">시제품 데이터 초기화 (개발 모드)</button>':''}<hr class="menu-sep">${S.kidLock?'<button data-sheet="kidback">보호자로 돌아가기</button>':'<button data-restart>로그아웃</button>'}</div>`:'';
  scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>${S.offline?'<div class="offline" role="status">인터넷이 끊겼어요 · 이 폰에 저장된 내용은 그대로 보여요</div>':''}<div class="top ${v.kid?'kid':''}">${v.back?`<button class="btn u-minh38-p0-10" data-back aria-label="뒤로">${ic('back',18)}</button>`:''}<div class="u-fx1"><h2>${esc(v.title)}</h2><p>${esc(v.sub||'')}</p></div>${v.bell?`<button class="avbtn u-positionrelative-w38-h38-cink" data-push="noti" aria-label="알림">${ic('flag',22).replace(I.flag,'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4')}${unread()?`<span class="u-positionabsolute-top2-right2-minw16-h1">${unread()}</span>`:''}</button>`:''}${r!=='kid'&&!v.back&&!v.noAdd&&addCtx(r)?`<button class="addbtn" data-sheet="${r==='parent'?'addmenu':'staffadd'}" aria-label="추가">${ic('plus',18)}추가</button>`:''}<button class="avbtn" data-menu aria-label="${r==='parent'?'보호자 계정 메뉴':'계정 메뉴'}"><span class="av${r==='kid'?' av-kid':''}">${esc((r==='parent'?whoNick()||nm:nm.replace(/^[A-Z가-힣]{1,2} (원장|관장)$/,'$1'))[0]||'')}</span></button></div>
  <div class="main ${v.kid?'kid':''}" id="main">${v.body}</div>
  <nav class="tabbar">${v.tabs.map(([k,n,b],i)=>`<button data-tab="${i}" aria-pressed="${i===S.tab&&!v.back}"${b?` aria-label="${n} · 새 요청 ${b}건"`:''}>${ic(k,24)}${n}${b?`<span class="tbadge">${b}</span>`:''}</button>`).join('')}</nav>${menu}${toastHtml()}${pushHtml()}${sheet?`<div class="sheet" data-close="1"><div class="pan"><div class="grab"></div>${sheet}</div></div>`:''}`;
@@ -2640,9 +2664,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
   else if(d.push){if(d.push==='noti'){const L=notis();S.nNew=new Set(L.filter(n=>!NSEEN.has(n.key)).map(n=>n.key));L.forEach(n=>NSEEN.add(n.key));S.nk=null}push({kind:d.push,title:{tl:'처음부터 모든 기록',feed:'알림장',noti:'알림'}[d.push],sub:'',fk:d.fk||null})}
   else if(d.day)S.day=d.day;
   else if('nk' in d)S.nk=d.nk||null;
-  else if('notiall' in d){notis().forEach(n=>NSEEN.add(n.key));/* C9-20: 알림 읽음(NSEEN) ≠ 알림장 열람(READ) — 열람은 알림장 '확인했어요'만 */S.nNew=new Set();S.toast='알림을 모두 읽음으로 표시했어요'}
+  else if('notiall' in d){notis().forEach(n=>NSEEN.add(n.key));/* C9-20: 알림 읽음(NSEEN) ≠ 알림장 열람(READ) — 열람은 알림장 '확인했어요'만 */S.nNew=new Set();S.toast='모두 읽었어요'}
   else if(d.chip){$('f_prog').value=d.chip;return}
-  else if(d.hc){const [x,s,v]=d.hc.split('|');need(can(S.who,'record',s)&&COMP[x+'|'+s]);Object.assign(COMP[x+'|'+s],{ac:v,mode:'individual'});{const on=(SES.find(y=>y.id===x)||{}).on;if(on){if(v==='absent')ABS.add(on+'|'+s);else ABS.delete(on+'|'+s)}}S.toast=v==='absent'?'결석으로 기록했어요. 숙제·관찰 집계에서 빠져요.':'숙제 확인을 기록했어요'}
+  else if(d.hc){const [x,s,v]=d.hc.split('|');need(can(S.who,'record',s)&&COMP[x+'|'+s]);Object.assign(COMP[x+'|'+s],{ac:v,mode:'individual'});{const on=(SES.find(y=>y.id===x)||{}).on;if(on){if(v==='absent')ABS.add(on+'|'+s);else ABS.delete(on+'|'+s)}}S.toast=v==='absent'?'결석으로 기록했어요':'숙제 확인을 기록했어요'}
   else if(d.tab){S.tab=+d.tab;S.stack=[];S.cf=null}
   else if('back' in d){S.stack.pop();S.seg=S.stack.at(-1)?.seg||'개요'}
   else if(d.subj){const ss=subjectsOf(S.kid).find(x=>x[0]===d.subj)[1];push({kind:'subj',es:ss,title:d.subj,sub:KIDS[S.kid].name+' · '+ss.map(s=>acOf(s).label).join(', ')})}
@@ -2657,11 +2681,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
   else if('of' in d)S.cf=d.of||null;
   else if(d.sheet){S.sheet=d.sheet;S.menu=false}
   else if(d.close){recKeep();S.sheet=null;S.recDraft=null;S.mkConf=null;S.mkSel=null}
-  else if(d.read){READ.add(d.read);S.toast='확인했어요. 선생님은 확인 인원만 봐요.'}
-  else if(d.chk){const [x,s,v]=d.chk.split('|');need(can(S.who,'kidcheck',s)&&COMP[x+'|'+s]&&!COMP[x+'|'+s].pre);COMP[x+'|'+s].child=v;S.toast='체크했어요! 선생님이 수업 전에 봐요.'}
-  else if(d.res){const p=NP.find(x=>x.id===d.p);need(p&&can(S.who,'record',p.s));obsConfirm(p,d.res);S.toast='기록했어요. 보호자·아이 화면에 바로 반영돼요.'}
+  else if(d.read){READ.add(d.read);S.toast='확인했어요'}
+  else if(d.chk){const [x,s,v]=d.chk.split('|');need(can(S.who,'kidcheck',s)&&COMP[x+'|'+s]&&!COMP[x+'|'+s].pre);COMP[x+'|'+s].child=v;S.toast='체크했어요'}
+  else if(d.res){const p=NP.find(x=>x.id===d.p);need(p&&can(S.who,'record',p.s));obsConfirm(p,d.res);S.toast='기록했어요'}
   else if(d.copy){const x0=SES.find(x=>x.id===d.copy);need(x0&&canCls(S.who,'view',x0.cls));try{navigator.clipboard.writeText(notice(SES.find(x=>x.id===d.copy))).catch(()=>{})}catch(_){}S.toast='안내 문구를 복사했어요'}
-  else if(d.bulk){const x0=SES.find(x=>x.id===d.bulk);need(x0&&S.who.role==='teacher'&&teachesCls(S.who.id,x0.cls));Object.keys(COMP).filter(k=>k.startsWith(d.bulk+'|')&&COMP[k].ac!=='absent'&&!COMP[k].pre).forEach(k=>Object.assign(COMP[k],{ac:'checked',mode:'bulk'}));S.toast='전원 확인했어요. 아이 체크는 그대로예요.'}
+  else if(d.bulk){const x0=SES.find(x=>x.id===d.bulk);need(x0&&S.who.role==='teacher'&&teachesCls(S.who.id,x0.cls));Object.keys(COMP).filter(k=>k.startsWith(d.bulk+'|')&&COMP[k].ac!=='absent'&&!COMP[k].pre).forEach(k=>Object.assign(COMP[k],{ac:'checked',mode:'bulk'}));S.toast='전원 확인했어요'}
   else if(d.approve){/* 승인 버튼 하나(ownerQueue key): 원생 연결 대기 = s, 보호자 연결 요청 = lreq:id (C9-02) */if(/^lreq:/.test(d.approve))ACT.lreqOpen({id:d.approve.slice(5)});else{need(can(S.who,'approve',d.approve)&&ST[d.approve].link==='pending');S.apS=d.approve;S.sheet='apprv'}}
   else if(d.invite){const s=d.invite;need(can(S.who,'invite',s));invEnsure(s);guardEntry(s);/* C6-B4: 초대하면 시작 화면에 '○○ 보호자(초대 받음)' 진입(같은 연락처 가족이 있으면 그 가족에 연결 요청) */S.invS=s;S.sheet='inv'}
   else if(d.act&&ACT[d.act])ACT[d.act](d);
@@ -2674,10 +2698,10 @@ document.addEventListener('input',e=>{if(e.target.id==='f_due'&&$('f_dow')){cons
 });
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;if(f==='rec')S.recKeep=null;S.toastErr=0;S.undo=null;S.keepSheet=0;try{
  if(f==='schg')schgSubmit();if(f==='creq')creqSubmit();if(f==='cnote')cnoteSubmit();if(f==='cprop')cpropSubmit();
- if(f==='addkid'){need(S.who&&S.who.role==='parent');const pin=CFG.login?($('f_kpin')?.value||'').trim():'1234';/* C6-R3-7: 로그인 꺼짐이면 칸 없이 데모 비밀번호 */if(!/^[0-9]{4}$/.test(pin))throw new Error('아이 비밀번호는 숫자 4자리예요');const kn=$('f_kn').value.trim();need(kn,'이름을 적어 주세요');need([...kn].length<=6,'이름은 6자까지 적어요');need(!famKidByName(S.who.id,kn),'이미 있는 아이예요 · 같은 아이는 한 번만 추가해요');const kg=document.querySelector('[name=f_kg]:checked');need(kg,'학년을 골라 주세요');const km=kidMake(S.who.id,kn,+kg.value,pin),n=km.lid.slice(3);S.kid=km.id;S.fam=false;S.stack=[];S.tab=0;S.toast=CFG.login?`아이를 추가했어요 · 아이 로그인 아이디 kid${n}. 학원 초대를 받으면 연결돼요.`:'아이를 추가했어요. 학원 초대를 받으면 연결돼요.'}
+ if(f==='addkid'){need(S.who&&S.who.role==='parent');const pin=CFG.login?($('f_kpin')?.value||'').trim():'1234';/* C6-R3-7: 로그인 꺼짐이면 칸 없이 데모 비밀번호 */if(!/^[0-9]{4}$/.test(pin))throw new Error('아이 비밀번호는 숫자 4자리예요');const kn=$('f_kn').value.trim();need(kn,'이름을 적어 주세요');need([...kn].length<=6,'이름은 6자까지 적어요');need(!famKidByName(S.who.id,kn),'이미 있는 아이예요 · 같은 아이는 한 번만 추가해요');const kg=document.querySelector('[name=f_kg]:checked');need(kg,'학년을 골라 주세요');const km=kidMake(S.who.id,kn,+kg.value,pin),n=km.lid.slice(3);S.kid=km.id;S.fam=false;S.stack=[];S.tab=0;S.toast=CFG.login?'아이를 추가했어요':'아이를 추가했어요'}
  if(f==='coffer')cofferSubmit();
- if(f==='addst'){const c=$('f_sc').value,a=STAFF[S.who.id].ac;need(CLS[c].ac===a,'우리 학원 반이 아니에요');{const sn=$('f_sn').value.trim(),tel=($('f_stel')?.value||'').trim(),gq=document.querySelector('[name=f_sg]:checked');need(sn,'이름을 적어 주세요');need([...sn].length<=10,'이름은 10자까지 적어요');need(gq,'학년을 골라 주세요');need(!tel||telOk(tel),'연락처는 '+TEL_MSG);const g0=+gq.value;need(!stSame(a,sn,tel),'이미 있는 원생이에요(같은 이름·같은 보호자 연락처)');dupGate('addst',a,c,sn,g0);const id=nid(),no=a+'-'+String(Object.values(ST).filter(x=>x.ac===a).length+1).padStart(3,'0');addSt(id,c,sn,g0,null,'none',TODAY);ST[id].no=no;ST[id].tel=tel;HW[id]=[];const f=tel?guardEntry(id):null;/* C8 추가: 토스트는 2토막까지(학년 다름은 앞 단계에서 확인함) */S.toast=`${josa(sn,'을')} 추가했어요 · 명부 번호 ${no}`+(f?GU[f].kids.length?'. 보호자에게 연결 확인을 보냈어요':'. 보호자 초대는 연결 탭에 있어요':'')}}
- if(f==='addcls'){const a=STAFF[S.who.id].ac,ds=[...document.querySelectorAll('[name=f_cd]:checked')].map(x=>+x.value),t=$('f_ct').value,s1=$('f_cs').value,e1=$('f_ce').value;/* C8-56: 오류는 throw → 입력값 유지(formSnap) */const cn=$('f_cn').value.trim();need(cn,'반 이름을 적어 주세요');need(ds.length,'요일을 하나 이상 골라 주세요');need(s1<e1,'시작 시각이 끝 시각보다 빨라야 해요');need(STAFF[t]&&STAFF[t].ac===a,'우리 학원 선생님을 골라 주세요');const id=nid(),base=Object.values(CLS).find(x=>x.ac===a);CLS[id]={ac:a,name:cn,grade:0,at:TODAY,atT:NOW,tpl:base?base.tpl:'GEN',when:ds.map(x=>'일월화수목금토'[x]).join('·')+' '+s1,t};SLOT[id]={d:ds,s:s1,e:e1};S.toast='반을 만들었어요. 이제 원생을 추가해요.'}
+ if(f==='addst'){const c=$('f_sc').value,a=STAFF[S.who.id].ac;need(CLS[c].ac===a,'우리 학원 반이 아니에요');{const sn=$('f_sn').value.trim(),tel=($('f_stel')?.value||'').trim(),gq=document.querySelector('[name=f_sg]:checked');need(sn,'이름을 적어 주세요');need([...sn].length<=10,'이름은 10자까지 적어요');need(gq,'학년을 골라 주세요');need(!tel||telOk(tel),'연락처는 '+TEL_MSG);const g0=+gq.value;need(!stSame(a,sn,tel),'이미 있는 원생이에요(같은 이름·같은 보호자 연락처)');dupGate('addst',a,c,sn,g0);const id=nid(),no=a+'-'+String(Object.values(ST).filter(x=>x.ac===a).length+1).padStart(3,'0');addSt(id,c,sn,g0,null,'none',TODAY);ST[id].no=no;ST[id].tel=tel;HW[id]=[];const f=tel?guardEntry(id):null;/* C8 추가: 토스트는 2토막까지(학년 다름은 앞 단계에서 확인함) */S.toast=`${josa(sn,'을')} 추가했어요`}}
+ if(f==='addcls'){const a=STAFF[S.who.id].ac,ds=[...document.querySelectorAll('[name=f_cd]:checked')].map(x=>+x.value),t=$('f_ct').value,s1=$('f_cs').value,e1=$('f_ce').value;/* C8-56: 오류는 throw → 입력값 유지(formSnap) */const cn=$('f_cn').value.trim();need(cn,'반 이름을 적어 주세요');need(ds.length,'요일을 하나 이상 골라 주세요');need(s1<e1,'시작 시각이 끝 시각보다 빨라야 해요');need(STAFF[t]&&STAFF[t].ac===a,'우리 학원 선생님을 골라 주세요');const id=nid(),base=Object.values(CLS).find(x=>x.ac===a);CLS[id]={ac:a,name:cn,grade:0,at:TODAY,atT:NOW,tpl:base?base.tpl:'GEN',when:ds.map(x=>'일월화수목금토'[x]).join('·')+' '+s1,t};SLOT[id]={d:ds,s:s1,e:e1};S.toast='반을 만들었어요'}
  if(f==='code')anyCode($('f_code').value,S.kid);
  if(FORMS[f])FORMS[f]();
  }catch(err){const snap=formSnap(e.target);S.toast=err.message;S.toastErr=1;save();render();formRestore(snap);return}
@@ -2689,23 +2713,23 @@ function codeSubmit(c0){need(S.who&&S.who.role==='parent'&&GUARD.cur.kids.includ
  const s=Object.keys(INV).find(x=>INV[x].code===c);if(!s||!ST[s])throw new Error('없는 초대 코드예요. 학원에서 받은 6자리를 확인해 주세요');
  const st=ST[s];if(INV[s].until<TODAY)throw new Error('만료된 코드예요. 학원에 새 코드를 요청해 주세요');if(st.left||st.link!=='none'||(st.kid&&st.kid!==S.kid))throw new Error('이미 연결 중인 코드예요');
  /* C8-70: 1회용 개별 코드 + 보호자 연락처가 원장이 적은 연락처와 같으면 승인 없이 연결(원장엔 '연결됨' 소식), 아니면 승인 대기 */
- if(telN(st.tel)&&telN(st.tel)===telN(GUARD.cur.tel)){linkActive(s,S.kid,'code');st.autoAt=TODAY;S.toast=`${KIDS[S.kid].name} · ${AC[st.ac].name}에 연결됐어요. 이제 기록이 보여요.`;return}
- st.kid=S.kid;st.link='pending';st.req=TODAY;st.reqBy='code';st.usedCode=c;delete INV[s];S.toast=`${KIDS[S.kid].name} · ${AC[st.ac].name}에 연결을 요청했어요. 학원이 확인하면 기록이 보여요.`}
+ if(telN(st.tel)&&telN(st.tel)===telN(GUARD.cur.tel)){linkActive(s,S.kid,'code');st.autoAt=TODAY;S.toast=`${KIDS[S.kid].name} 연결됐어요`;return}
+ st.kid=S.kid;st.link='pending';st.req=TODAY;st.reqBy='code';st.usedCode=c;delete INV[s];S.toast=`${KIDS[S.kid].name} 연결을 요청했어요`}
 /* C4-B1 E2E-9·10: 연결 해제(보호자·원장) · 퇴원(원장). 보호자 화면은 link로 즉시 제외, 기록 원본은 학원 쪽 보관 */
 function linksSheet(){const L=GUARD.cur.kids.flatMap(k=>Object.keys(ST).filter(s=>ST[s].kid===k&&ST[s].link!=='none'));const g=GU[S.who.id],sg=famSug(S.who.id),wt=linkWaits(S.who.id);
  return (sg.length?`<p class="t1">학원이 등록한 우리 아이</p><p class="sub">보호자 연락처가 같아요. 맞으면 연결해요 · 같은 아이는 하나로 합쳐져요</p><div class="clist" id="sugs">${sg.map(x=>`<div class="crow"><span class="ct"><b>${esc(x.name)} · 초${x.grade}</b><span>${esc(x.ac)}${x.k?' · '+esc(KIDS[x.k].name)+'에 합쳐요':' · 새 아이로 추가'}</span></span><span class="cv"><button class="more2" data-act="sugOk" data-s="${x.s}">연결</button><button class="more2" data-act="sugNo" data-s="${x.s}">아니에요</button></span></div>`).join('')}</div>`:'')+(wt.length?wt.map(x=>`<p class="blk-p">${esc(x.txt)}</p>`).join(''):'')+`<p class="t1">우리 아이</p><div class="clist" id="kidlist">${GUARD.cur.kids.map(k=>`<div class="crow"><span class="ct"><b>${esc(KIDS[k].name)}</b><span>초${esc(KIDS[k].grade)}</span></span>${typeof kidEditBtn==='function'?kidEditBtn(k):''}</div>`).join('')}</div><p class="t1 u-mt16">학원 연결 관리</p><p class="sub">해제하면 이 폰의 보호자·아이 화면에서 바로 빠져요. 기록은 학원에 보관돼요.</p><div class="card list u-mt10">${L.map(s=>`<div class="it"><div class="tx"><b>${esc(KIDS[ST[s].kid].name)} · ${esc(acOf(s).name)}</b><p class="sub">${ST[s].link==='active'?'연결됨':'학원 확인 중'}</p></div><button class="btn u-p0-12" data-act="unlinkAsk" data-s="${s}">${ST[s].link==='pending'?'요청 취소':'연결 해제'}</button></div>`).join('')||'<p class="sub">연결된 학원이 없어요</p>'}</div>`+
  `<div class="card u-mt10"><div class="u-dflex-aicenter-g8"><div class="u-fx1"><b>가족 가능 시간 공유</b><p class="sub">보강·시간 변경·상담 시간을 정할 때 학원에 '겹침 있음/없음'만 알려요. 다른 학원 이름·일정은 전달하지 않아요.</p></div><button class="btn u-p0-12" data-act="famShare" aria-pressed="${!!g.share}">${g.share?'켜짐':'꺼짐'}</button></div></div>`}
-ACT.famShare=()=>{need(S.who.role==='parent');const g=GU[S.who.id];g.share=!g.share;S.sheet='links';S.toast=g.share?'가족 가능 시간 공유를 켰어요 · 겹침 여부만 전달돼요':'가족 가능 시간 공유를 껐어요'};
+ACT.famShare=()=>{need(S.who.role==='parent');const g=GU[S.who.id];g.share=!g.share;S.sheet='links';S.toast=g.share?'가족 시간 공유를 켰어요':'가족 시간 공유를 껐어요'};
 ACT.unlinkAsk=d=>{need(can(S.who,'unlink',d.s));S.ulS=d.s;S.sheet='unlink'};
 const detach=s=>{vlKill(s);const st=ST[s];st.prevKid=st.kid||st.prevKid||null;st.kid=null;st.link='none';delete st.req;delete st.reqBy;delete INV[s];CONS.filter(x=>x.s===s&&['req','prop','fixed'].includes(x.status)).forEach(x=>{x.status='cancel';x.cby='unlink';x.upd=TODAY})};
 /* C8-23: 확인 시트 1종 — [회색 그대로 두기][검정 실행], 파괴적 행동도 빨강 아님 */
 const cfmBtns=(act,s,lab)=>`<div class="bt2 u-mt14"><button class="btn" data-close="1">그대로 두기</button><button class="btn pri" data-act="${act}" data-s="${esc(s)}">${esc(lab)}</button></div>`;
-ACT.unlink=d=>{need(can(S.who,'unlink',d.s));const wasP=ST[d.s].link==='pending';detach(d.s);if(wasP){delete ST[d.s].unlinked;S.sheet=null;S.ulS=null;S.toast='연결 요청을 취소했어요';return}ST[d.s].unlinked=TODAY;S.sheet=null;S.ulS=null;S.stack=S.who.role==='parent'?[]:S.stack;S.toast='연결을 해제했어요. 보호자 화면에서 바로 빠지고, 기록은 학원에 보관돼요.'};
+ACT.unlink=d=>{need(can(S.who,'unlink',d.s));const wasP=ST[d.s].link==='pending';detach(d.s);if(wasP){delete ST[d.s].unlinked;S.sheet=null;S.ulS=null;S.toast='연결 요청을 취소했어요';return}ST[d.s].unlinked=TODAY;S.sheet=null;S.ulS=null;S.stack=S.who.role==='parent'?[]:S.stack;S.toast='연결을 해제했어요'};
 ACT.leaveAsk=d=>{need(can(S.who,'leave',d.s));S.lvS=d.s;S.sheet='leave'};
-ACT.leave=d=>{need(can(S.who,'leave',d.s));const st=ST[d.s];detach(d.s);st.left=TODAY;stCleanup(d.s,'leave');/* C6: 퇴원생 남은 보강 정리 */S.sheet=null;S.lvS=null;S.toast=`${st.name} 퇴원 처리했어요. 반·보호자 화면에서 빠지고 기록은 보관돼요.`};
+ACT.leave=d=>{need(can(S.who,'leave',d.s));const st=ST[d.s];detach(d.s);st.left=TODAY;stCleanup(d.s,'leave');/* C6: 퇴원생 남은 보강 정리 */S.sheet=null;S.lvS=null;S.toast=`${st.name} 퇴원 처리했어요`};
 /* C4-B1 E2E-3: 보호자 폰 → 지금 보는 아이의 아이 모드 */
 ACT.kidMode=()=>{need(S.who.role==='parent'&&GUARD.cur.kids.includes(S.kid));S.menu=false;if(!GU[S.who.id].pinH){S.sheet='kidpin';return}kidLockOn()};
-const kidLockOn=()=>{const f=S.who.id;S.kidLock={fam:f};GU[f].lock={kid:S.kid,fails:0,until:0};S.pick='kid';S.who={role:'kid',id:S.kid};S.tab=0;S.stack=[];S.sheet=null;S.toast=`${KIDS[S.kid].name} 화면으로 넘겼어요 · 돌아올 땐 메뉴 → 보호자로 돌아가기`};
+const kidLockOn=()=>{const f=S.who.id;S.kidLock={fam:f};GU[f].lock={kid:S.kid,fails:0,until:0};S.pick='kid';S.who={role:'kid',id:S.kid};S.tab=0;S.stack=[];S.sheet=null;S.toast=`${KIDS[S.kid].name} 화면으로 넘겼어요`};
 const pinOk=(f,v)=>GU[f]&&GU[f].pinH===pwh('guard|'+f,String(v||''));
 SHEETS.kidpin=()=>S.who&&S.who.role==='parent'?`<p class="t1">보호자 복귀 번호 정하기</p><p class="sub">아이 화면에서 보호자 화면으로 돌아올 때 이 숫자 4자리를 눌러요. 이 폰에만 해시로 저장해요.</p><form id="kidpin"><label for="f_gp">숫자 4자리</label><input id="f_gp" class="pin-in" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password"><button class="btn pri full u-mt12">정하고 ${esc(KIDS[S.kid].name)} 화면으로 넘기기</button></form>`:'';
 FORMS.kidpin=()=>{need(S.who&&S.who.role==='parent');const v=($('f_gp')?.value||'').trim();need(/^[0-9]{4}$/.test(v),'숫자 4자리를 눌러 주세요');const f=S.who.id;GU[f].pinH=pwh('guard|'+f,v);kidLockOn()};
