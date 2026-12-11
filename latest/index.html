@@ -872,6 +872,13 @@ body.sheet-open .top .avbtn[data-menu]{z-index:auto}
 /* v9.6 하-7: 기록 시트 결석 칩(동명이인 번호+결석)이 좁은 폭에서 넘치지 않게 — 줄 바꿈·칩 폭 제한 */
 .chips.exs{flex-wrap:wrap;overflow:visible}
 .chips.exs button{max-width:100%;white-space:normal;word-break:keep-all;height:auto;text-align:left}
+/* v10 자유 입력(200자·줄바꿈): 목록은 요약 한 줄(말줄임), 상세는 전체 줄바꿈 */
+.tx1{overflow-wrap:anywhere;word-break:keep-all}
+.txf{white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all}
+.memo{padding:8px 0;border-top:1px solid var(--line,#e5e8eb)}.memo:first-of-type{border-top:0}.memo .sub{margin:0}.memo-b{margin:4px 0 6px;line-height:1.5}
+.menu-mode{margin:6px 16px 0;font-size:12px;color:var(--sub,#6b7684)}
+textarea{width:100%;box-sizing:border-box;font:inherit;line-height:1.5;resize:vertical;min-height:72px}
+.feed .att span,.lr-t span,.ct span{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -881,7 +888,7 @@ body.sheet-open .top .avbtn[data-menu]{z-index:auto}
 <script>
 {
 /* ================= 기본 도구 ================= */
-const BUILD={ver:'v9.6',score:null}; /* 회차마다 갱신 */
+const BUILD={ver:'v10.1',score:null}; /* 회차마다 갱신 */
 /* 개발 모드: 주소에 dev 표시가 있을 때만 시제품 초기화 메뉴 노출(출시 빌드 숨김). 카톡 인앱 브라우저 대비 try/catch */
 const DEV=(()=>{try{return /[?&]dev\b/.test(location.search)}catch(e){return false}})();
 const ACT={}; /* 화면 모듈이 data-act 버튼 동작을 등록하는 곳 */
@@ -898,7 +905,7 @@ const addD=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);const z
 const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 const rng=seed=>{let s=seed%233280;return()=>(s=(s*9301+49297)%233280)/233280};
 const hsh=t=>[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%100000,7);
-let seq=1000;const nid=()=>'x'+(seq++);
+let seq=1000,NIDTAG='';const nid=()=>'x'+(seq++)+NIDTAG; /* v10: 공유 저장소 모드에서는 기기 표시(NIDTAG)를 붙여 다른 기기와 id가 겹치지 않게 */
 const U=s=>s.split(','), N=(p,n,suf='')=>Array.from({length:n},(_,i)=>suf?`${i+1}${p}`:`${p} ${i+1}`);
 const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
 
@@ -935,19 +942,36 @@ const teachesCls=(u,c)=>CLS[c].t===u;
 const GU={p1:{name:'지우·지안 보호자',kids:['k1','k2'],tel:'010-0000-0001'},p2:{name:'서윤 보호자',kids:['k3'],tel:'010-0000-0002'}}; /* tel = 가상 보호자 연락처(같은 아이 합치기 기준) */
 const GUARD={get cur(){return GU[S.who&&S.who.role==='parent'&&GU[S.who.id]?S.who.id:'p1']},get p1(){return GU[S.who&&S.who.role==='parent'&&GU[S.who.id]?S.who.id:'p1']},get p2(){return GU.p2}};
 const KIDS={k1:{name:'지우',grade:4,c:'#0f7a63'},k2:{name:'지안',grade:2,c:'#7b5cc4'},k3:{name:'서윤',grade:4,c:'#2f6fb3'}};
-/* C6-R1-2 로그인: 가상 데모 계정만. 비밀번호는 아이디를 섞은 해시(pwh)만 저장·비교(평문 저장 금지). 아이 계정은 보호자가 아이 추가 시 숫자 4자리로 생성 */
-const pwh=(lid,pw)=>{let h=2166136261>>>0,g=5381;for(const c of 'kid-log|'+lid+'|'+pw){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;g=((g<<5)+g+c.charCodeAt(0))>>>0}return h.toString(36)+'.'+g.toString(36)};
+/* v10 로그인: 비밀번호는 SHA-256(소문자 아이디 + ":" + 비밀번호) 해시만 저장(평문 저장 금지). 로그인·가입 화면은 crypto.subtle(비동기), 데모·내부 생성 계정은 같은 값을 내는 동기 구현(sha256js) */
+const pwh=(lid,pw)=>{let h=2166136261>>>0,g=5381;for(const c of 'kid-log|'+lid+'|'+pw){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;g=((g<<5)+g+c.charCodeAt(0))>>>0}return h.toString(36)+'.'+g.toString(36)}; /* v9 이전 해시(옛 저장값 로그인·보호자 복귀 번호용) */
+const sha256js=str=>{const K=[],H=[];let n=2;const isP=x=>{for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true},fr=x=>((x-Math.floor(x))*4294967296)|0;for(let c=0;c<64;n++)if(isP(n)){if(c<8)H[c]=fr(Math.pow(n,1/2));K[c++]=fr(Math.pow(n,1/3))}
+ const b=unescape(encodeURIComponent(str)),L=b.length,W=[],w=[];for(let i=0;i<L;i++)W[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);W[L>>2]|=0x80<<(24-(L%4)*8);const nb=((L+8)>>6)+1;W[nb*16-1]=L*8;for(let i=0;i<nb*16;i++)W[i]=W[i]|0;
+ const r=(x,y)=>(x>>>y)|(x<<(32-y));let h=H.slice();for(let j=0;j<nb;j++){let [a,bb,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){if(i<16)w[i]=W[j*16+i];else{const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(r(x,7)^r(x,18)^(x>>>3))+w[i-7]+(r(y,17)^r(y,19)^(y>>>10)))|0}
+  const t1=(hh+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+  h=[a,bb,c,d,e,f,g,hh].map((v,i)=>(v+h[i])|0)}return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')};
+const pwKey=(lid,pw)=>String(lid||'').trim().toLowerCase()+':'+String(pw??'');
+/* v10.1(검수 V5): 계정마다 무작위 소금 + PBKDF2(SHA-256, 10만 회). 해시는 글자(a~p)로 저장. 옛 해시(v10.0 SHA-256·v9 pwh)는 로그인 성공 때 새 방식으로 바꿈 */
+const PBK_N=100000,_enc=t=>new TextEncoder().encode(t),_hxl=b=>[...new Uint8Array(b)].map(x=>'abcdefghijklmnop'[x>>4]+'abcdefghijklmnop'[x&15]).join('');
+const saltNew=()=>{let r;try{r=crypto.getRandomValues(new Uint8Array(16))}catch(e){r=Array.from({length:16},()=>Math.floor(Math.random()*256))}return [...r].map(v=>'abcdefghijklmnopqrstuvwxyz'[v%26]).join('')};
+async function pbk(lid,pw,salt){if(!(window.crypto&&crypto.subtle))throw new Error('이 브라우저에서는 비밀번호를 확인할 수 없어요 · https 주소로 열어 주세요');const k=await crypto.subtle.importKey('raw',_enc(pwKey(lid,pw)),'PBKDF2',false,['deriveBits']);return _hxl(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:_enc(salt),iterations:PBK_N},k,256))}
+const pwMake=async(lid,pw)=>{const salt=saltNew();return {h:await pbk(lid,pw,salt),salt,alg:'p2'}};
 const DEMO_PW={adult:'demo1234',kid:'1234'}; /* 화면의 '데모 계정' 안내용(저장값 아님) */
-const ACCT={}; /* 로그인 아이디 → {role,id,h} */
-const acctAdd=(lid,role,id,pw)=>{ACCT[lid]={role,id,h:pwh(lid,pw)}};
-[['parent1','parent','p1'],['parent2','parent','p2']].forEach(([l,r,i])=>{acctAdd(l,r,i,DEMO_PW.adult);ACCT[l].nm='엄마'});
-[['jiwoo','k1'],['jian','k2'],['seoyun','k3']].forEach(([l,i])=>acctAdd(l,'kid',i,DEMO_PW.kid));
-Object.keys(STAFF).forEach(k=>acctAdd((STAFF[k].role==='owner'?'owner-':'teacher-')+STAFF[k].ac.toLowerCase(),STAFF[k].role,k,DEMO_PW.adult));
+const DEMO_H={"parent1": "bolenleamaockjkghkalheimmgppoehlnigicfaoblckohgdfofpcmpmljdoebbg", "parent2": "oaedjejknplpkaanmclmenngipimmnbeaphiioklphknckdhacnbpnekmphacnbc", "jiwoo": "ijhkedgkfepmgjjjdhijhkgbcmpeakmbenkkejlnfemcfkdgnnngnbioecbpific", "jian": "hpclcjancebbpnfcegpmnbcbmnadblcipjnpoeihejpenonghpegnhcggcooiogb", "seoyun": "cjflahlcmeghmpjccjicigoajpianlihjaeammapmlgfdgjiaiaekeajoleedeoj", "teacher-a": "hibeepelghmhdgdbnpgjhjpepakcmihecdogcchhnhgpkdlldghkkihdkbchilac", "teacher-b": "jfhkcjclcjcaobipclmajcaljgebkacdfgcdfooipjanagndkamcphhkfmelcaje", "teacher-c": "beagjiknpamlblkhcclfkpnaegchddlbdhljefihajgdhbpkopegegogjfnppkaj", "teacher-d": "kdandemmmmaodbmbjooalfogdfpnaeficdfbjklocknjhjfnkdpiaclelfhlchah", "teacher-e": "pccidmdfiplflljoffpmcagckclaaiopnfinampiakhbgmomipgohmdfahdofail", "owner-a": "hbbfmfdcfodjfnjafigepddcddbogepbgkfbkpdjpkcbalopcenkppfccpngdkgi", "owner-b": "nifjjgkdicohlikipnoikepdnfaopdeflngfogkebeblkfpoopnpdkfppekiccfc", "owner-c": "ilninglbhlnpggmjlfiklepmpcfjjedoaehopdonodfaenffnlkdnibfhlimbkpb", "owner-d": "fnfmbnfigknnnpffnnnfflilifnfobgmpbcdipmgfipphhehlneejcdohjcjklpm", "owner-e": "nbnhigpklgbpbejomnhogmihohamgkgpjlnlkfalddplcojgepggljcekbblknei"}; /* 데모 계정 해시(소금 'demo-'+아이디, tools로 미리 계산 — 저장값은 해시뿐) */
+const ACCT={}; /* 로그인 아이디 → {role,id,h,salt,alg} · demo:1 = 시드 데모 계정(시작 화면 목록은 이것만) */
+const acctAdd=(lid,role,id,o)=>{ACCT[lid]={role,id,h:o.h,salt:o.salt,alg:o.alg||'p2'}};
+const demoAdd=(l,r,i)=>{acctAdd(l,r,i,{h:DEMO_H[l],salt:'demo-'+l,alg:'p2'});ACCT[l].demo=1};
+[['parent1','parent','p1'],['parent2','parent','p2']].forEach(([l,r,i])=>{demoAdd(l,r,i);ACCT[l].nm='엄마'});
+[['jiwoo','k1'],['jian','k2'],['seoyun','k3']].forEach(([l,i])=>demoAdd(l,'kid',i));
+Object.keys(STAFF).forEach(k=>demoAdd((STAFF[k].role==='owner'?'owner-':'teacher-')+STAFF[k].ac.toLowerCase(),STAFF[k].role,k));
 const lidOf=(role,id)=>Object.keys(ACCT).find(l=>ACCT[l].role===role&&ACCT[l].id===id)||'';
-/* 로그인 확인: 성공 시 {role,id}, 실패 시 오류 문구 throw */
-function loginCheck(role,lid,pw){const a=ACCT[String(lid||'').trim().toLowerCase()];if(!a||a.h!==pwh(String(lid).trim().toLowerCase(),String(pw||'')))throw new Error('아이디 또는 비밀번호가 맞지 않아요. 아래 데모 계정을 확인해 주세요');
+const isDemoAcct=l=>!!(ACCT[l]&&ACCT[l].demo); /* 검수 V2: 해시 비교 금지 — 시드 표시만 */
+/* 로그인 확인(비동기): 성공 시 {role,id}, 실패 시 오류 문구 throw */
+async function loginCheck(role,lid,pw){lid=String(lid||'').trim().toLowerCase();pw=String(pw||'');const a=ACCT[lid];let ok=false;
+ if(a&&a.alg==='p2'&&a.salt)ok=(await pbk(lid,pw,a.salt))===a.h;
+ else if(a&&(a.h===sha256js(pwKey(lid,pw))||a.h===pwh(lid,pw))){ok=true;Object.assign(a,await pwMake(lid,pw))}
+ if(!ok)throw new Error('아이디 또는 비밀번호가 맞지 않아요. 아래 데모 계정을 확인해 주세요');
  if(a.role!==role)throw new Error('고른 역할의 계정이 아니에요. 처음 화면에서 역할을 다시 골라 주세요');
- if(a.role==='kid'&&!KIDS[a.id])throw new Error('없는 아이 계정이에요');return {role:a.role,id:a.id}}
+ if(a.role==='kid'&&(!KIDS[a.id]||KIDS[a.id].del))throw new Error('없는 아이 계정이에요');return {role:a.role,id:a.id}}
 const ST={}; /* 원생 = 학원 안의 기록 단위(학원 간 공유 안 함) */
 const addSt=(id,cls,name,grade,kid,link,since)=>ST[id]={id,cls,ac:CLS[cls].ac,name,grade,kid,link,since};
 addSt('k1A','A1','지우',4,'k1','active','2026-03-02');addSt('k1B','B1','지우',4,'k1','active','2026-03-03');addSt('k1C','C1','지우',4,'k1','pending','2026-06-03');addSt('k1D','D1','지우',4,'k1','active','2026-03-02');ST.k1C.req='2026-12-01';
@@ -977,6 +1001,7 @@ Object.values(ST).forEach(s=>{const T=TPL[CLS[s.cls].tpl],r=rng(hsh(s.id)),m=s.k
 });
 /* 지우는 실제 사례처럼 다듬은 관찰 */
 OBS.push({s:'k1A',skill:'문장제 식 세우기',on:'2026-10-15',res:'with_help',task:'문장제',diff:'교과서',help:'그림 힌트',text:'그림을 보고 식을 세움'},{s:'k1A',skill:'문장제 식 세우기',on:'2026-11-27',res:'alone',task:'문장제',diff:'교과서',help:'없음',text:'비슷한 새 문제에서 혼자 식을 세움'});
+OBS.forEach((o,i)=>{o.id='ob'+i}); /* v10: 관찰도 id로(공유 저장소 항목 단위 병합) */
 NP.forEach(p=>{if(p.s==='k1A'){p.skill='문장제 식 세우기';p.text='그림 없이 두 문장 문제 식 세워보기';p.help='없음'}});
 /* 반 최근 기록 진도 = 대표 원생(아이 있으면 아이)의 진행 중 교재 현재 위치 */
 const curProg=c=>{const ss=Object.values(ST).filter(s=>s.cls===c),s=ss.find(x=>x.kid)||ss[0];if(!s)return null;const b=BOOK.find(x=>x.s===s.id&&x.d.length&&x.d.length<x.u.length)||BOOK.find(x=>x.s===s.id&&x.d.length<x.u.length);return b?`${b.t} ${b.u[b.d.length]}`:null};
@@ -990,7 +1015,7 @@ const noteOf=c=>{const x=SES.filter(y=>y.cls===c&&y.note).sort((p,q)=>q.on.local
 const noteCards=(sids,kidUi)=>{const L=[...new Set(sids.map(s=>ST[s].cls))].map(c=>[c,noteOf(c)]).filter(x=>x[1]);return L.map(([c,x])=>{const ss=sids.filter(y=>ST[y].cls===c),f0=noteFor(x),pres=ss.find(y=>!(typeof isAbs==='function'&&isAbs(y,f0)));let s=pres||ss[0],f=f0,mk=null;
   /* R3-4: 결석 회차 준비물은 확정 보강 회차로 옮김(보강 없으면 숨김) */
   if(!pres){mk=SCHG.find(y=>y.mk&&!y.void&&y.status!=='pick'&&y.on>=f0&&y.sids.includes(s));if(!mk)return '';f=mk.on}
-  return `<div class="card" style="display:flex;gap:10px;align-items:flex-start;background:#F2F4F6">${ic('flag',18)}<div><p class="sub">${kidUi?`챙길 것 · ${f===TODAY?'오늘':f===addD(TODAY,1)?'내일':dow(f)+'요일'} ${esc(acOf(s).label)}`:`준비물·공지 · ${esc(acOf(s).label)} · ${md(f)}(${dow(f)}) ${mk?mk.s+' 보강':'수업'}`}</p><p style="margin:2px 0 0;font-weight:700">${esc(x.note)}</p>${!mk&&typeof slotOn==='function'&&(slotOn(c,f)||{}).cancel?'<p class="sub" style="margin:2px 0 0">이날 휴강 · 다음 수업 때 챙겨요</p>':''}</div></div>`}).join('')};
+  return `<div class="card" style="display:flex;gap:10px;align-items:flex-start;background:#F2F4F6">${ic('flag',18)}<div><p class="sub">${kidUi?`챙길 것 · ${f===TODAY?'오늘':f===addD(TODAY,1)?'내일':dow(f)+'요일'} ${esc(acOf(s).label)}`:`준비물·공지 · ${esc(acOf(s).label)} · ${md(f)}(${dow(f)}) ${mk?mk.s+' 보강':'수업'}`}</p><p style="margin:2px 0 0;font-weight:700">${txF(x.note)}</p>${!mk&&typeof slotOn==='function'&&(slotOn(c,f)||{}).cancel?'<p class="sub" style="margin:2px 0 0">이날 휴강 · 다음 수업 때 챙겨요</p>':''}</div></div>`}).join('')};
 /* 원생이 실제로 들은 수업 기록(등록일 이후, 오래된 순) — 새 원생 진도·리포트 근거 */
 /* C4-R2-1: 날짜+저장 순서(SES는 새 기록이 앞: unshift)로 정렬, 같은 날 여러 번 저장은 1회로 합침 — 진도는 그날 마지막 저장, 숙제·공지는 그날 마지막으로 적힌 것 */
 /* C8-11: 보강 회차(x.only)는 그 학생에게만 · 반 회차는 등록(승인)일부터 */
@@ -1216,6 +1241,32 @@ const xNextAfter=x=>clsNextReal(x.cls,x.on<TODAY?addD(TODAY,-1):x.on);
 const xHardList=cs=>SCHG.filter(x=>cs.includes(x.cls)&&!x.void&&x.on>=TODAY).flatMap(x=>(x.hard||[]).filter(h=>ST[h.s]).map(h=>({x,s:h.s})));
 /* 원생 상세 머리글(하-3): 지금 반 · 학년 — 반을 옮기면 바로 새 반 */
 const stuSub=s=>ST[s]?`${CLS[ST[s].cls]?CLS[ST[s].cls].name:''} · 초${ST[s].grade}`:'';
+/* ===== v10 · 자유 입력(200자·줄바꿈) · 메모 2종 (architecture.md 2절·6절) ===== */
+/* 입력 정리 한 곳: 앞뒤 공백·제어 문자 제거, 줄바꿈은 \n(빈 줄 2개까지), 글자 수 상한 */
+const TXT_MAX=200;
+const cleanTxt=(t,max=TXT_MAX)=>[...String(t??'').replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g,'').replace(/\n{3,}/g,'\n\n').trim()].slice(0,max).join('').trim();
+/* 표시: 목록 요약은 한 줄로 이어 붙여 60자 말줄임(카드·목록 배치 유지), 상세는 전체(white-space:pre-line) — 둘 다 esc */
+const sum1=(t,n=60)=>{const a=[...String(t??'').replace(/\s*\n+\s*/g,' · ')];return a.length>n?a.slice(0,n).join('')+'…':a.join('')};
+const tx1=(t,n)=>`<span class="tx1">${esc(sum1(t,n))}</span>`, txF=t=>`<span class="txf">${esc(t)}</span>`;
+/* 선생님 → 보호자 아이별 메모 TNOTE{id,s,ac,by,on,body} / 보호자 → 학원 메모 TNOTE와 별도 GNOTE{id,s,ac,k,fam,by,on,body,ok:{by,on}|null}
+ 볼 수 있는 사람(한 곳): TNOTE = 그 학원 원장·그 원생 담당 선생님·쓴 선생님 + 그 아이 보호자(연결 중, 가족 공개 시작 뒤). 아이·다른 학원·다른 가족·열람 링크 0
+ GNOTE = 보낸 가족 보호자 + 그 학원 원장 + 그 원생 지금 담당 선생님. 아이·다른 학원 0 */
+const TNOTE=[],GNOTE=[];
+function memoSee(who,m,kind){if(!who||!m||!ST[m.s])return false;const st=ST[m.s],r=who.role;
+ if(r==='owner')return !!STAFF[who.id]&&STAFF[who.id].ac===m.ac&&st.ac===m.ac;
+ if(r==='teacher')return st.ac===m.ac&&(teachesCls(who.id,st.cls)&&!st.left||kind==='t'&&m.by===who.id);
+ if(r==='parent')return kind==='t'?kidOk(who,st.kid)&&st.link==='active'&&st.ac===m.ac&&m.on>=famSince(m.s):!!GU[who.id]&&m.fam===who.id&&kidOk(who,m.k);
+ return false}
+const tnotesOf=(who,s)=>TNOTE.filter(m=>m.s===s&&memoSee(who,m,'t')).sort((a,b)=>(b.at||b.on).localeCompare(a.at||a.on));
+const gnotesOf=(who,s)=>GNOTE.filter(m=>m.s===s&&memoSee(who,m,'g')).sort((a,b)=>(b.at||b.on).localeCompare(a.at||a.on));
+/* 학원 쪽 받은 보호자 메모 중 확인 전(교사·원장 홈) */
+const gnotesIn=who=>who&&(who.role==='teacher'||who.role==='owner')?GNOTE.filter(m=>!m.ok&&memoSee(who,m,'g')).sort((a,b)=>(b.at||b.on).localeCompare(a.at||a.on)):[];
+function tnoteAdd(s,body){const w=S.who;need(w&&(w.role==='teacher'||w.role==='owner')&&can(w,'view',s),'이 원생에게 메모를 남길 수 없어요');const b=cleanTxt(body);need(b,'메모를 적어 주세요');
+ const m={id:nid(),s,ac:ST[s].ac,by:w.id,on:TODAY,at:TODAY+' '+NOW,body:b};TNOTE.push(m);return m}
+function gnoteAdd(s,body){const w=S.who,st=ST[s];need(w&&w.role==='parent'&&st&&kidOk(w,st.kid)&&st.link==='active'&&!st.left,'이 학원에 메모를 보낼 수 없어요');const b=cleanTxt(body);need(b,'메모를 적어 주세요');
+ const m={id:nid(),s,ac:st.ac,k:st.kid,fam:w.id,by:w.lid||w.id,on:TODAY,at:TODAY+' '+NOW,body:b,ok:null};GNOTE.push(m);return m}
+function gnoteOk(id){const m=GNOTE.find(x=>x.id===id);need(m&&(S.who.role==='teacher'||S.who.role==='owner')&&memoSee(S.who,m,'g'),'확인할 수 없는 메모예요');if(!m.ok)m.ok={by:S.who.id,on:TODAY}}
+const memoWho=m=>STAFF[m.by]?STAFF[m.by].name:'선생님';
 /* ================= 아이콘·도표 ================= */
 const I={/* C8-48: SVG 1세트(텍스트 기호 ›·▾·⋯ 대신 ic('chev'|'down'|'up'|'more'…)), 경고는 alert 1종 */down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',x:'M6 6l12 12M18 6L6 18',more:'M5 12h.01M12 12h.01M19 12h.01',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16v-4M12 8h.01',bell:'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4',copy:'M9 9h11v11H9zM5 15H4V4h11v1',print:'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z',ok:'M5 12l5 5L20 7',home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',time:'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',chart:'M4 20V10M10 20V4M16 20v-7M2 20h20',check:'M5 12l5 5L20 7',chev:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14',users:'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',file:'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',back:'M15 6l-6 6 6 6',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',flag:'M5 21V4h11l-2 4 2 4H5',trend:'M3 17l6-6 4 4 8-8M15 7h6v6',smile:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',school:'M3 10l9-5 9 5-9 5zM7 12v5c3 2 7 2 10 0v-5',alert:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5v5.5M12 16.5h.01',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'};
 const ic=(k,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
@@ -1309,7 +1360,7 @@ function subjectPage(es,title,view){// view: 'teacher'|'owner'이면 보호자 �
  let h=`<div class="sband">${staff?`<b>${esc(title)}</b>`:''}<span>${es.map(s=>`${esc(acOf(s).name)} ${esc(CLS[ST[s].cls].name)}`).join(' / ')}</span>${staff?`<span>${esc(linkText(es[0]))} · 최근 4주 결석 ${absRecent(es[0])}회</span>`:''}</div><div class="chips seg3" role="tablist">${SEGS.map(x=>`<button data-seg="${x}" role="tab" aria-pressed="${seg===x}">${SEGL[x]||x}</button>`).join('')}</div>`;
  if(seg==='요약')h+=es.map(s=>{const lv=lvOf(s),np=NP.find(p=>p.s===s&&p.status==='open'&&npSeen(p)),t=TEST.find(x=>x.s===s);return `<div class="card"><p class="sub">${staff?'':esc(acOf(s).name)+' · '}${md(sinceOf(s))}부터</p>${lvLine(s)}${progHidden(s)?'':`<h3 class="lbl">이 단계에서 배우는 일</h3><p class="lrn">${esc(lv.learns)}</p>`}${npBox(s,np)}${!staff&&S.who&&S.who.role==='parent'?`<button class="more2 vlink" data-act="viewCopy" data-s="${s}">${ic('link',14)} 앱 없이 보는 링크 복사</button>`:''}</div>`}).join('')+(staff?hwChkCard(es):'');
  if(seg==='기록')h+=testRows(es)+`<div class="sec"><h3>교재 · 지금 위치</h3></div>`+es.map(s=>`${es.length>1?`<div class="grp">${esc(acOf(s).name)}</div>`:''}<div class="card clist books">${bookSeen(s).map(bookLine).join('')||'<p class="sub" style="padding:12px 0">교재 기록 전 · 아래 수업 기록으로 진도를 봐요</p>'}</div>`).join('')+`<div class="sec"><h3>최근 기록</h3><span>최근 8주</span></div><div class="tl">${recordList(es,addD(TODAY,-56))}</div><button class="btn full" data-push="tl">${ic('time',16)} 처음부터 모든 기록 보기</button>`;
- if(seg==='선생님')h+=obsBlockP(es).replaceAll('>반 공통</p>','>이번 다음 연습</p>').replace(/<span class="pill"\s*( style="[^"]*")?>([^<]*)<\/span>/g,'<p class="obsk">$2</p>')/* C6-B2 [UI] R2-3: 회색 알약 라벨 → 소제목 글자 */+(staff?'':es.map(consultBlock).join(''));
+ if(seg==='선생님')h+=obsBlockP(es).replaceAll('>반 공통</p>','>이번 다음 연습</p>').replace(/<span class="pill"\s*( style="[^"]*")?>([^<]*)<\/span>/g,'<p class="obsk">$2</p>')/* C6-B2 [UI] R2-3: 회색 알약 라벨 → 소제목 글자 */+(staff?'':es.map(consultBlock).join('')+es.map(memoParentBlock).join(''));
  return h}
 /* 기록 탭: 교재 단원 완료·시험·승급·숙제(주 단위, 학원 확인 기준)를 시간순 하나로 */
 function recordList(es,from){const ev=[];es.forEach(s=>{const L=acOf(s).label;
@@ -1318,7 +1369,7 @@ function recordList(es,from){const ev=[];es.forEach(s=>{const L=acOf(s).label;
   EVENT.filter(e=>e.s===s).forEach(e=>ev.push({on:e.on,s,t:e.t,k:'flag',big:1}));
   HW[s].forEach(r=>{const n=hwN(s,r);if(n)ev.push({on:r.on,s,t:`그 주 숙제 ${n}개 중 ${Math.min(r.a,n)}개 학원 확인`,d:r.k?`아이 체크 ${r.k}번`:'',k:'check'})})
   /* C4-B2 [UI] C4-R2-2: 선생님 수업 기록(진도·숙제, 같은 날은 마지막 저장 1건)과 관찰(선생님 확인)도 같은 줄에 */
-  const sd={};sesOf(s).forEach(x=>sd[x.on]=x);Object.values(sd).forEach(x=>ev.push({on:x.on,s,t:x.prog,d:x.hw?`숙제 ${x.hw}`:'수업 기록',k:'file'}));
+  const sd={};sesOf(s).forEach(x=>sd[x.on]=x);Object.values(sd).forEach(x=>ev.push({on:x.on,s,t:x.prog,d:x.hw?`숙제 ${sum1(x.hw)}`:'수업 기록',k:'file'}));
   OBS.filter(o=>o.s===s).forEach(o=>ev.push({on:o.on,s,t:o.text,d:`선생님 확인 ${o.res==='alone'?'혼자 해냄':'도움받아 해냄'}`,k:'star'}))});
  const L=ev.filter(e=>e.on>=from&&e.on<=TODAY&&e.on>=sinceOf(e.s)/* C7-B2 R2-2: 승인한 날부터 */).sort((a,b)=>b.on.localeCompare(a.on));let m='',h='';
  L.forEach(e=>{if(ym(e.on)!==m){m=ym(e.on);h+=`<div class="m">2026년 ${m}</div>`}h+=`<div class="ev"><span class="d">${+e.on.slice(8)}일</span><span style="color:${colOf(e.s)};flex:none">${ic(e.k,18)}</span><div><b style="${e.big?'':'font-weight:500'}">${esc(e.t)}</b><p class="sub">${esc(acOf(e.s).label)}${e.d?' · '+esc(e.d):''}</p></div></div>`});
@@ -1356,7 +1407,7 @@ function trendSvg(v,max,col){if(v.length<2)return '';const W=320,H=88,L=28,R=34,
 const testRows=es=>{const L=TEST.filter(t=>es.includes(t.s)).map(t=>({...t,v:t.v.filter(([d])=>d>=sinceOf(t.s))})).filter(t=>t.v.length);/* C7-B2 R2-2 */return L.length?`<div class="sec"><h3>시험 추이</h3><span>최근 10회</span></div><div class="card list">${L.map(t=>`<div class="trow"><div class="lrow dr"><span class="lr-t"><b>${esc(t.k)}</b><span>${esc(acOf(t.s).label)} ${t.max}점 만점</span></span><span class="lr-v">${(v=>t.v.length>1&&v>t.v.at(-2)[1]?`<b class="numv">${v}</b>점`:`최근 ${v}점`)(t.v.at(-1)[1])}</span></div>${trendSvg(t.v.slice(-10),t.max,colOf(t.s))}</div>`).join('')}</div>`:''};
 /* C4-B1 [UI] 교사·원장 학생 상세: 최근 숙제 2회차의 학원 확인·아이 체크(compText) */
 function hwChkCard(es){const L=es.flatMap(s=>SES.filter(x=>x.hw&&sesFor(s,x)&&COMP[x.id+'|'+s]&&!COMP[x.id+'|'+s].pre).sort((a,b)=>b.on.localeCompare(a.on)).slice(0,2).map(x=>({x,s})));if(!L.length)return '';
- return `<div class="sec"><h3>숙제 · 아이 체크</h3><span>수업 전 확인</span></div><div class="card list">${L.map(({x,s})=>`<div class="it"><div class="tx"><b>${esc(x.hw)}</b><p class="sub">${esc(ST[s].name)} · ${md(hwDue(x))}(${dow(hwDue(x))})까지${hwKid(COMP[x.id+'|'+s])}</p></div>${hwAc(COMP[x.id+'|'+s])}</div>`).join('')}</div>`}
+ return `<div class="sec"><h3>숙제 · 아이 체크</h3><span>수업 전 확인</span></div><div class="card list">${L.map(({x,s})=>`<div class="it"><div class="tx"><b>${tx1(x.hw)}</b><p class="sub">${esc(ST[s].name)} · ${md(hwDue(x))}(${dow(hwDue(x))})까지${hwKid(COMP[x.id+'|'+s])}</p></div>${hwAc(COMP[x.id+'|'+s])}</div>`).join('')}</div>`}
 
 /* C4-B2 [UI] C4-R2-3: '지금' 한 출처 — 교재 기록 없는 새 원생(lvOf.fresh)은 수업 기록 최신 진도(levelBlock과 같은 값) */
 /* nowTxt: 12_model 한 곳 (C9-21) */
@@ -1447,7 +1498,7 @@ function dayList(items,date,showKid){const kk=showKid?GUARD.cur.kids:[S.kid],ov=
   return `<div class="lrow ro dr${end||x.cancel||x.abs?' past':''}"><span class="lr-k">${x.cancel||x.abs?`<s>${x.s}</s>`:x.s}<small>~${x.e}</small></span><span class="lr-t"><b>${esc(x.ext?x.name:acOf(x.sid).name)}${x.extra?' 보강':''}${x.ext?' <small class="st-mute">시간만</small>':''}</b><span class="${sc}">${sc==='st-ovl'?ic('alert',13)+' ':''}${sub}${x.ext?` <button class="tlink" data-act="extEdit" data-id="${esc(x.id)}">고치기·삭제</button>`:''}</span></span>${clash.length&&!ack?`<span class="lr-v">${ovBtn(ovKey(x,clash.find(y=>!ovAcked(x,y,date))||clash[0],date))}</span>`:clash.length?'<span class="lr-v st-mute">확인함</span>':v?`<span class="lr-v ${vc}">${v}</span>`:''}</div>`};
  return `<div class="clist">${all.map(r).join('')||'<p class="sub">이날은 학원 일정이 없어요</p>'}</div>`+
  (tg.length?`<p class="blk-p">${tg.map(g=>`${esc(g.t)} · ${g.s} ${esc(acOf(g.sid).label)}`).join(' · ')}</p>`:'')+
- (dues.length?`<h3 class="lbl">이날 마감 숙제</h3><div class="clist">${dues.map(({x,s})=>`<div class="crow"><span class="ct"><b>${esc(x.hw)}</b><span>${kn({k:ST[s].kid})}${esc(acOf(s).label)}</span></span><span class="cv">${esc(compText(COMP[x.id+'|'+s]).split(' · ')[0])}</span></div>`).join('')}</div>`:'')}
+ (dues.length?`<h3 class="lbl">이날 마감 숙제</h3><div class="clist">${dues.map(({x,s})=>`<div class="crow"><span class="ct"><b>${tx1(x.hw)}</b><span>${kn({k:ST[s].kid})}${esc(acOf(s).label)}</span></span><span class="cv">${esc(compText(COMP[x.id+'|'+s]).split(' · ')[0])}</span></div>`).join('')}</div>`:'')}
 /* C3-R2-7: '응답 필요' = 홈 rspCard와 같은 기준(상담 제안 prop · 미확인 알림장). 학원 연결 대기는 소식 */
 function notis(){const ks=GUARD.cur.kids,es=ks.flatMap(kidEnr),L=[];
  const inS=sesFor;SES.filter(x=>es.some(s=>inS(s,x))&&!READ.has(x.id)).forEach(x=>{const s=es.find(s=>inS(s,x)),ab=isAbs(s,x.on);L.push({on:x.on,need:1,nb:1,k:ST[s].kid,c:colOf(s),t:`${sesBy(x)} 알림장`,d:`${KIDS[ST[s].kid].name} · ${ab?`${md(x.on)} 결석 · 반 진도 ${x.prog}`:x.prog}`,go:'subj',subj:acOf(s).subj})});
@@ -1455,10 +1506,10 @@ function notis(){const ks=GUARD.cur.kids,es=ks.flatMap(kidEnr),L=[];
  SES.filter(x=>es.some(s=>inS(s,x)&&absHw(s).includes(x.on))).forEach(x=>{const s=es.find(s=>inS(s,x)&&absHw(s).includes(x.on));L.push({on:x.on,k:ST[s].kid,c:colOf(s),t:`${acOf(s).label} 결석`,d:`${KIDS[ST[s].kid].name} · ${md(x.on)}(${dow(x.on)}) 결석으로 기록됐어요 · 반 진도 ${x.prog}`,go:'subj',subj:acOf(s).subj})});
  absWait(ks).forEach(x=>L.push({on:TODAY,need:1,go:'absok',ak:x.k,k:ST[x.s].kid,c:colOf(x.s),t:'결석 표시 확인',d:`${KIDS[ST[x.s].kid].name} · ${acOf(x.s).label} ${md(x.on)}(${dow(x.on)}) 수업을 결석으로 표시했어요 · 맞으면 눌러 확인해요`}));
  OBS.filter(o=>es.includes(o.s)&&o.on>=sinceOf(o.s)&&o.res==='alone'&&!o.cp&&dd(o.on,TODAY)<10).forEach(o=>L.push({on:o.on,k:ST[o.s].kid,c:colOf(o.s),t:'선생님이 확인한 변화',d:`${KIDS[ST[o.s].kid].name} · ${o.text}`,go:'growth'}));
- hwOf(es).filter(({x,s})=>dd(TODAY,hwDue(x))<=1&&dd(TODAY,hwDue(x))>=0&&hwPhase(x,s)==='open').forEach(({x,s})=>[s].forEach(s=>L.push({on:TODAY,k:ST[s].kid,c:colOf(s),t:'내일까지 숙제',d:`${KIDS[ST[s].kid].name} · ${acOf(s).label} ${x.hw}`,go:'today'})));
+ hwOf(es).filter(({x,s})=>dd(TODAY,hwDue(x))<=1&&dd(TODAY,hwDue(x))>=0&&hwPhase(x,s)==='open').forEach(({x,s})=>[s].forEach(s=>L.push({on:TODAY,k:ST[s].kid,c:colOf(s),t:'내일까지 숙제',d:`${KIDS[ST[s].kid].name} · ${acOf(s).label} ${sum1(x.hw)}`,go:'today'})));
  schgNotis(es).forEach(n=>L.push(n));c5Notis(es).forEach(n=>L.push(n));
  CONS.filter(x=>es.includes(x.s)&&(x.upd||x.at||'')>=sinceOf(x.s)&&x.status!=='req'&&!(x.status==='cancel'&&x.cby==='parent')).forEach(x=>L.push({on:x.upd||TODAY,need:x.status==='prop'?1:0,k:ST[x.s].kid,c:colOf(x.s),t:{fixed:'상담 시간 확정',prop:x.offer?'학원이 상담 시간을 제안했어요':'학원이 다른 상담 시간을 제안했어요',cancel:'상담이 취소됐어요',done:'상담 기록이 올라왔어요'}[x.status],d:`${KIDS[ST[x.s].kid].name} · ${acOf(x.s).label} ${x.status==='fixed'?fmtSlot(x.slots[x.fix]):x.status==='prop'?(x.alt||[]).map(fmtSlot).join(', '):x.status==='cancel'?'다시 요청할 수 있어요':'다음 연습 · '+x.note[2]}`,go:'subj',subj:acOf(x.s).subj}));
- walkNotis(es).forEach(n=>L.push(n));
+ walkNotis(es).forEach(n=>L.push(n));if(typeof memoNotis==='function')memoNotis(ks).forEach(n=>L.push(n));
  sugOf(ks).forEach(x=>L.push({on:ST[x.s].since||TODAY,need:1,go:'links',c:AC[ST[x.s].ac].c,t:'우리 아이가 맞나요?',d:`${x.name} · ${josa(x.ac,'이')} 연결을 요청했어요`}));
  /* 중-7(v9.5): 학원 승인 결과 + 언제부터 기록이 보이는지(sinceOf와 같은 값) */
  Object.values(ST).filter(s=>ks.includes(s.kid)&&s.link==='active'&&!s.left&&s.okAt).forEach(s=>L.push({on:s.okAt,k:s.kid,go:'subj',subj:AC[s.ac].subj,c:AC[s.ac].c,t:'학원 연결 승인',d:`${KIDS[s.kid].name} · ${AC[s.ac].name} · ${s.vis&&s.vis>(s.since||'0000')?md(s.vis)+'부터 기록이 보여요':'지난 기록도 함께 보여요'}`}));
@@ -1501,7 +1552,7 @@ function feedPage(fk){const ks=GUARD.cur.kids,k=fk&&ks.includes(fk)?fk:null,ch=k
 ACT.feedK=d=>{if(d.k&&!kidGate(d.k))return;const t=S.stack.at(-1);if(t&&t.kind==='feed')t.fk=d.k||null};
 function feedHtml(es,limit){const L=sesShown(es).sort((a,b)=>b.on.localeCompare(a.on));
  return L.slice(0,limit||99).map(x=>{const s=es.find(s=>sesFor(s,x)),ab=isAbs(s,x.on),np=ab?null:npOfSes(s,x),kn=[...new Set(es.filter(y=>sesFor(y,x)).map(y=>KIDS[ST[y].kid]?KIDS[ST[y].kid].name:ST[y].name))].join('·');
-  return `<div class="feed"><span class="av" style="background:${colOf(s)};width:34px;height:34px;font-size:13px">${esc(acOf(s).label[0])}</span><div class="bub"><div class="who"><b>${esc(kn)}</b> · ${esc(sesBy(x))} · ${md(x.on)}${x.fix?' 고친 기록':''}${READ.has(x.id)?'':' · <b style="color:var(--brand)">새 소식</b>'}</div>${ab?`${md(x.on)} 결석 · 반 진도 <b>${esc(x.prog)}</b>`:`오늘은 <b>${esc(x.prog)}</b>${josaOnly(x.prog,'을')} 했어요.`}<div class="att">${x.hw?`<span>숙제 · ${esc(x.hw)}, ${md(hwDue(x))}까지</span>`:''}${np?`<span>다음 연습 · ${esc(np.text)}</span>`:''}</div><button class="read" data-read="${x.id}">${READ.has(x.id)?'✓ 확인함':'확인했어요'}</button></div></div>`}).join('')+(limit&&L.length>limit?`<button class="btn full" data-push="feed">알림장 ${L.length}개 모두 보기</button>`:'')}
+  return `<div class="feed"><span class="av" style="background:${colOf(s)};width:34px;height:34px;font-size:13px">${esc(acOf(s).label[0])}</span><div class="bub"><div class="who"><b>${esc(kn)}</b> · ${esc(sesBy(x))} · ${md(x.on)}${x.fix?' 고친 기록':''}${READ.has(x.id)?'':' · <b style="color:var(--brand)">새 소식</b>'}</div>${ab?`${md(x.on)} 결석 · 반 진도 <b>${esc(x.prog)}</b>`:`오늘은 <b>${esc(x.prog)}</b>${josaOnly(x.prog,'을')} 했어요.`}<div class="att">${x.hw?`<span>숙제 · ${txF(x.hw)}, ${md(hwDue(x))}까지</span>`:''}${np?`<span>다음 연습 · ${esc(np.text)}</span>`:''}</div><button class="read" data-read="${x.id}">${READ.has(x.id)?'✓ 확인함':'확인했어요'}</button></div></div>`}).join('')+(limit&&L.length>limit?`<button class="btn full" data-push="feed">알림장 ${L.length}개 모두 보기</button>`:'')}
 
 /* 알림 → 이동: 숙제=오늘 할 일, 알림장=과목 상세 '선생님 확인', 변화=성장, 승인 대기=안내만 */
 ACT.notiNb=()=>{S.nbOpen=!S.nbOpen};
@@ -1542,7 +1593,7 @@ const _fillSet=(dst,arr)=>{if(!arr)return;dst.clear();arr.forEach(x=>dst.add(x))
 /* G4-1 (v9.5) 여러 탭·기기 동시 수정: 저장 직전 저장소 최신 값을 다시 읽어 3방향 병합(_base = 이 탭이 마지막으로 읽거나 쓴 값 · 내 값 · 저장소 값).
  항목(id)·필드 단위로 합치고, 같은 항목의 같은 필드를 양쪽이 다르게 바꿨으면 먼저 저장된 값을 남기고 충돌을 알림(조용히 덮어쓰지 않음). 다른 탭 저장은 storage 이벤트로 바로 반영.
  서버 대응: 행마다 version 번호 · 낙관적 잠금(409 → 최신 값 다시 읽고 안내) — architecture.md 5절 */
-const _STORE_COLS=()=>({COMP,SES,OBS,NP,ST,KIDS,GU,CLS,SLOT,INV,SCHG,CONS,REM,ACCT,STAFF,SREQ,LREQ,GINV,EXT,VLINK,HELD,ABS:[...ABS],ABSOK:[...ABSOK],NSEEN:[...NSEEN],READ:[...READ]});
+const _STORE_COLS=()=>({COMP,SES,OBS,NP,ST,KIDS,GU,CLS,SLOT,INV,SCHG,CONS,REM,ACCT,STAFF,SREQ,LREQ,GINV,EXT,VLINK,HELD,AC,TNOTE,GNOTE,ABS:[...ABS],ABSOK:[...ABSOK],NSEEN:[...NSEEN],READ:[...READ]});
 const _snap=()=>JSON.parse(JSON.stringify({v:STORE_VER,seq,..._STORE_COLS()}));
 let _base=null,_lastRaw=null;
 const _J=v=>JSON.stringify(v===undefined?null:v),_isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -1557,17 +1608,17 @@ function _m3a(b,m,t,path,C){b=b||[];m=m||[];t=t||[];const A=[...b,...m,...t],byI
  const k=x=>_J(x),Bk=new Set(b.map(k)),Mk=new Set(m.map(k)),Tk=new Set(t.map(k));return [...t.filter(x=>!(Bk.has(k(x))&&!Mk.has(k(x)))),...m.filter(x=>!Bk.has(k(x))&&!Tk.has(k(x)))]}
 function storeMerge(b,m,t){const C=[],o={v:STORE_VER,seq:Math.max(+m.seq||0,+t.seq||0)};b=b||{};Object.keys(m).filter(k=>k!=='v'&&k!=='seq').forEach(k=>{o[k]=Array.isArray(m[k])?_m3a(b[k],m[k],t[k],k,C):_m3(b[k],m[k],t[k],k,C)||{}});return {o,C}}
 function _apply(o){seq=Math.max(seq,o.seq||0);
- [[COMP,o.COMP],[SES,o.SES],[OBS,o.OBS],[NP,o.NP],[ST,o.ST],[KIDS,o.KIDS],[GU,o.GU],[CLS,o.CLS],[SLOT,o.SLOT],[INV,o.INV],[SCHG,o.SCHG],[CONS,o.CONS],[REM,o.REM],[ACCT,o.ACCT],[STAFF,o.STAFF],[SREQ,o.SREQ],[LREQ,o.LREQ],[GINV,o.GINV],[EXT,o.EXT],[VLINK,o.VLINK],[HELD,o.HELD]].forEach(([d,s])=>_fill(d,s));
+ [[COMP,o.COMP],[SES,o.SES],[OBS,o.OBS],[NP,o.NP],[ST,o.ST],[KIDS,o.KIDS],[GU,o.GU],[CLS,o.CLS],[SLOT,o.SLOT],[INV,o.INV],[SCHG,o.SCHG],[CONS,o.CONS],[REM,o.REM],[ACCT,o.ACCT],[STAFF,o.STAFF],[SREQ,o.SREQ],[LREQ,o.LREQ],[GINV,o.GINV],[EXT,o.EXT],[VLINK,o.VLINK],[HELD,o.HELD],[AC,o.AC],[TNOTE,o.TNOTE],[GNOTE,o.GNOTE]].forEach(([d,s])=>_fill(d,s));
  _fillSet(ABS,o.ABS);_fillSet(ABSOK,o.ABSOK);_fillSet(NSEEN,o.NSEEN);_fillSet(READ,o.READ);Object.keys(ST).forEach(k=>{HW[k]=HW[k]||[]});sesByFill()}
 const _readStore=()=>{let raw=null;try{raw=localStorage.getItem(STORE_KEY)}catch(e){return {raw:null}}if(!raw)return {raw:null};try{const o=JSON.parse(raw);return o&&o.v===STORE_VER?{raw,o}:{raw:null}}catch(e){return {raw:null}}};
-function save(){if(S.noSave)return true;try{const cur=_readStore();let mine=_snap();
+function save(){if(S.noSave)return true;if(SYNC.on)return syncSave();try{const cur=_readStore();let mine=_snap();
   if(cur.o&&cur.raw!==_lastRaw){const r=storeMerge(_base,mine,cur.o);if(r.C.length){S.toast='다른 기기에서 먼저 바꿨어요. 다시 확인해 주세요';S.toastErr=1;S.undo=null}_apply(r.o);mine=_snap()}
   const raw=JSON.stringify(mine);localStorage.setItem(STORE_KEY,raw);_lastRaw=raw;_base=mine;S.saveFail=false;return true}
  catch(e){S.saveFail=true;S.toast='저장하지 못했어요';return false}}
 function load(){const cur=_readStore();if(cur.raw===null&&(()=>{try{return localStorage.getItem(STORE_KEY)}catch(e){return null}})())S.toast='저장된 내용을 못 읽었어요';
  if(cur.o)_apply(cur.o);else sesByFill();_base=_snap();_lastRaw=cur.raw}
 /* 다른 탭이 저장하면 바로 합쳐서 다시 그림(입력 중인 시트 값은 유지) */
-window.addEventListener('storage',e=>{if(e.key!==STORE_KEY||S.noSave||e.newValue==null||e.newValue===_lastRaw)return;let t;try{t=JSON.parse(e.newValue)}catch(_){return}if(!t||t.v!==STORE_VER)return;
+window.addEventListener('storage',e=>{if(SYNC.on||e.key!==STORE_KEY||S.noSave||e.newValue==null||e.newValue===_lastRaw)return;let t;try{t=JSON.parse(e.newValue)}catch(_){return}if(!t||t.v!==STORE_VER)return;
  const r=storeMerge(_base,_snap(),t);_apply(r.o);_base=t;_lastRaw=e.newValue;if(typeof render!=='function'||!S.who)return;const f=document.querySelector('.sheet form'),sn=f&&typeof formSnap==='function'?formSnap(f):null;render();if(sn)formRestore(sn)});
 ACT.resetData=()=>{if(!DEV)throw new Error('개발 모드에서만 초기화할 수 있어요');S.noSave=true;try{localStorage.removeItem(STORE_KEY)}catch(e){}try{history.replaceState(null,'')}catch(e){}location.reload()};
 
@@ -1604,7 +1655,7 @@ function schgNotis(es){const L=[];SCHG.filter(x=>x.on>=TODAY).forEach(x=>es.filt
  else L.push({...base,on:x.void,t:'일정 변경 취소',d:`${nm} · ${acOf(s).label} ${md(x.on)}(${dow(x.on)}) ${x.kind==='extra'?(n=>'보강 취소'+(n?` · 다음 수업 ${md(n)}(${dow(n)})`:''))(xNextAfter(x)):x.kind==='move'?`시간 변경 취소 · 원래 ${sl.s}에 가요`:`휴강 취소 · 원래 ${sl.s}에 수업해요`}`})}));return L}
 /* 숙제 교체·상담 약속(이월·결과) 알림 */
 function c5Notis(es){const L=[],inS=sesFor;
- SES.filter(x=>x.prevHw&&es.some(s=>inS(s,x))).forEach(x=>es.filter(s=>inS(s,x)).forEach(s=>L.push({on:x.hwAt||TODAY,k:ST[s].kid,c:colOf(s),t:x.hwDel?'숙제 취소':'숙제 변경',d:`${KIDS[ST[s].kid].name} · ${acOf(s).label} ${hwChgTxt(x)}${x.hwDel?' · 체크하지 않아도 돼요':` (${md(hwDue(x))}까지)`}`,go:'today'})));
+ SES.filter(x=>x.prevHw&&es.some(s=>inS(s,x))).forEach(x=>es.filter(s=>inS(s,x)).forEach(s=>L.push({on:x.hwAt||TODAY,k:ST[s].kid,c:colOf(s),t:x.hwDel?'숙제 취소':'숙제 변경',d:`${KIDS[ST[s].kid].name} · ${acOf(s).label} ${sum1(hwChgTxt(x),80)}${x.hwDel?' · 체크하지 않아도 돼요':` (${md(hwDue(x))}까지)`}`,go:'today'})));
  NP.filter(p=>p.src==='consult'&&es.includes(p.s)).forEach(p=>{const o=promiseOf(p.s,p),nm=KIDS[ST[p.s].kid].name;if(!o)return;
   if(o.done)L.push({on:p.doneOn,k:ST[p.s].kid,c:colOf(p.s),t:'상담 약속 확인',d:`${nm} · ${acOf(p.s).label} ${p.text}, ${o.resTxt}`,go:'growth'});
   else if(o.carried&&!o.extra&&!SCHG.some(x=>x.mk&&x.status==='pick'&&!x.void&&x.sids.includes(p.s)))L.push({on:TODAY,k:ST[p.s].kid,c:colOf(p.s),t:'상담 약속 이어짐',d:`${nm} · ${acOf(p.s).label} ${o.parent}`,go:'today'})});
@@ -1695,8 +1746,8 @@ function viewPage(t){const v=VLINK[t],st=v&&ST[v.s];
   return `<div class="launch auth"><div class="empty-ic" aria-hidden="true">${ic('link',40)}</div><h1 class="auth-h">열 수 없는 링크예요</h1><p class="auth-p">${why}</p><a class="btn pri full" href="${vlBase()}">앱 처음 화면으로</a></div>`}
  const s=v.s,sv=S.who;S.who={role:'kid',id:st.kid||'_'};let L,O,H;try{L=sesOf(s).slice(-4).reverse();O=OBS.filter(o=>o.s===s&&o.on>=sinceOf(s)).sort((a,b)=>b.on.localeCompare(a.on)).slice(0,3);H=hwOf([s]).filter(({x})=>hwDue(x)>=TODAY).slice(0,3)}finally{S.who=sv}const np=walkNP(s),G=stChanges(s).slice(0,3);
  return `<div class="launch auth view-only"><p class="auth-p">${esc(acOf(s).name)} · 읽기 전용</p><h1 class="auth-h">${esc(st.name)} 최근 기록</h1><p class="auth-p">${esc(CLS[st.cls].name)} · ${md(v.until)}(${dow(v.until)})까지 열려요</p>`+
- lblH('수업 기록',L.length?L.length+'회':'')+`<div class="clist">${L.map(x=>`<div class="lrow ro"><span class="lr-k">${md(x.on)}</span><span class="lr-t"><b>${esc(x.prog)}</b><span>${x.hw?'숙제 '+esc(x.hw)+' · '+md(hwDue(x))+'까지':'숙제 없음'}${x.note?' · '+esc(x.note):''}</span></span></div>`).join('')||'<p class="sub">아직 수업 기록이 없어요</p>'}</div>`+
- (H.length?lblH('남은 숙제')+`<div class="clist">${H.map(({x})=>`<div class="lrow ro"><span class="lr-k">${md(hwDue(x))}</span><span class="lr-t"><b>${esc(x.hw)}</b><span>${esc(compText(COMP[x.id+'|'+s]))}</span></span></div>`).join('')}</div>`:'')+
+ lblH('수업 기록',L.length?L.length+'회':'')+`<div class="clist">${L.map(x=>`<div class="lrow ro"><span class="lr-k">${md(x.on)}</span><span class="lr-t"><b>${esc(x.prog)}</b><span>${x.hw?'숙제 '+tx1(x.hw)+' · '+md(hwDue(x))+'까지':'숙제 없음'}${x.note?' · '+tx1(x.note):''}</span></span></div>`).join('')||'<p class="sub">아직 수업 기록이 없어요</p>'}</div>`+
+ (H.length?lblH('남은 숙제')+`<div class="clist">${H.map(({x})=>`<div class="lrow ro"><span class="lr-k">${md(hwDue(x))}</span><span class="lr-t"><b>${tx1(x.hw)}</b><span>${esc(compText(COMP[x.id+'|'+s]))}</span></span></div>`).join('')}</div>`:'')+
  (O.length?lblH('선생님이 확인한 변화')+`<div class="clist">${O.map(o=>`<div class="lrow ro"><span class="lr-k">${md(o.on)}</span><span class="lr-t"><b>${esc(o.text)}</b></span></div>`).join('')}</div>`:'')+
  /* C8-14·15: 다음 연습 · 일정 변경(휴강·시간 변경·보강) · 앱으로 연결 1개 */
  (np?lblH('다음 연습')+`<div class="card review"><b>${esc(np.text)}</b></div>`:'')+
@@ -1712,12 +1763,160 @@ const chgNotice=x=>{const c=CLS[x.cls];if(!c)return '';const sl=SLOT[x.cls]||{};
 const HELD=[]; /* {id,cls,on,by,P(기록 내용),at} */
 const heldOf=c=>HELD.find(h=>h.cls===c&&h.on===TODAY)||null;
 const heldDue=h=>{if(h.on<TODAY)return true;if(h.on>TODAY)return false;const o=slotOn(h.cls,h.on);return !o||o.cancel||NOW>=o.s};
-function heldFlush(){for(let i=HELD.length-1;i>=0;i--){const h=HELD[i];if(!CLS[h.cls]){HELD.splice(i,1);continue}if(heldDue(h)){HELD.splice(i,1);try{recCommit(h.P)}catch(e){console.warn('held',e)}}}}
+/* v10: 공유 저장소면 쓴 선생님 기기만 보냄(여러 기기가 같은 미리 쓴 기록을 각자 보내 중복되지 않게) */
+function heldFlush(){for(let i=HELD.length-1;i>=0;i--){const h=HELD[i];if(!CLS[h.cls]){if(!SYNC.on||S.who)HELD.splice(i,1);continue}if(SYNC.on&&!(S.who&&S.who.id===h.by))continue;if(heldDue(h)){HELD.splice(i,1);try{recCommit(h.P)}catch(e){console.warn('held',e)}}}}
 
 /* ===== R1-6 알림: 앱 안 알림 + 푸시(시제품은 상단 배너) — 유료 문자·알림톡 없음 ===== */
 /* pushNext() → 아직 배너로 안 띄운 새 알림 1건 {key,t,d}|null (보호자만). 배너는 셸이 그림 */
 const PUSHED=new Set();
 function pushNext(){if(!S.who||S.who.role!=='parent')return null;let L=[];try{L=notis()}catch(e){return null}const n=L.find(x=>!NSEEN.has(x.key)&&!PUSHED.has(x.key)&&(x.need||x.on>=TODAY));if(!n)return null;L.forEach(x=>{if(!NSEEN.has(x.key))PUSHED.add(x.key)});return n}
+/* ================= v10 공유 저장소(claude.ai artifact db) ================= */
+/* window.claude.use('db')가 db를 주면 앱 원본은 db 컬렉션 s 에 있고(모든 기기·역할 실시간), null이거나 없으면 지금처럼 이 기기 localStorage(storeMerge·storage 이벤트·?seed=big).
+ 문서 배치(architecture.md 6절): 원본 묶음 하나 = 문서 하나(s/ST, s/KIDS …), 늘어나는 묶음은 id 해시로 나눔(s/SES.0~3). 문서 안은 {id: 항목}.
+ 저장 = 마지막으로 맞춘 원격 상태(SYNC.base)와 비교해 바뀐 항목의 바뀐 칸만 update({id:{칸:값}}) — 문서마다 쓰기 1개씩 줄 세움. 지움 = {id:null}, 칸 지움 = ['$d'].
+ 중첩 객체 칸은 ['$o',값]으로 감싸 통째로 바뀜(update의 재귀 병합으로 지운 하위 칸이 되살아나지 않게). 배열 원본은 _o(순서 값)로 순서 유지.
+ 원격 변경 = 스냅샷 → 3방향 병합(storeMerge: 마지막 원격·지금 메모리·새 원격) → 다시 그림(입력 중이면 미룸). 이 기기 정보(로그인·알림 읽음·아이 모드 잠금)는 db에 안 씀. */
+const SYNC={on:false,db:null,st:'local',raw:{},pend:{},q:{},ord:{},loaded:false,stale:false,slow:false,ro:'',err:'',base:null,writes:0,editKeys:null,deferred:false,timer:0,resub:0,dev:null};
+const SH={SES:4,COMP:4,OBS:4,NP:2,READ:2,SCHG:2,CONS:2,TNOTE:2,GNOTE:2}; /* 문서 나눔 수(문서당 256KiB 상한 대비) */
+const S_ARR=['SES','OBS','NP','SCHG','CONS','REM','SREQ','LREQ','EXT','HELD','TNOTE','GNOTE'],S_SET=['ABS','ABSOK','READ'],S_MAP=['COMP','ST','KIDS','GU','CLS','SLOT','INV','ACCT','STAFF','GINV','VLINK','AC'];
+const S_COLS=[...S_MAP,...S_ARR,...S_SET],DOC_MAX=240*1024;
+const docOf=(col,id)=>SH[col]?col+'.'+(hsh(String(id))%SH[col]):col;
+const allDocs=()=>['meta',...S_COLS.flatMap(c=>SH[c]?Array.from({length:SH[c]},(_,i)=>c+'.'+i):[c])];
+const _po=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+/* 키 순서와 상관없는 비교(원격이 키 순서를 바꿔도 다시 쓰지 않게 — 쓰기 폭주 방지) */
+const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':_po(v)?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+/* 공유 데이터는 믿지 않음: 키는 정해진 글자만, 글자 값의 HTML 특수 문자는 비슷한 모양 글자로 바꿈(화면 출력은 따로 esc도 거침) */
+const KEY_OK=/^[A-Za-z0-9_|.:@~+\-]{1,100}$/;
+const sanS=t=>String(t).replace(/[<>"'`&]/g,c=>({'<':'‹','>':'›','"':'”',"'":'’','`':'‘','&':'＆'}[c])).slice(0,2000);
+const sanV=(v,d=0)=>{if(d>12)return null;if(typeof v==='string')return sanS(v);if(typeof v==='number')return isFinite(v)?v:0;if(typeof v==='boolean'||v===null)return v;if(Array.isArray(v))return v.slice(0,500).map(x=>sanV(x,d+1));if(_po(v)){const o={};Object.keys(v).forEach(k=>{if(/^[A-Za-z0-9_|.:@~+\-]{1,100}$/.test(k))o[k]=sanV(v[k],d+1)});return o}return null};
+const encV=v=>_po(v)?['$o',v]:v;
+const decV=v=>Array.isArray(v)&&v[0]==='$o'&&v.length===2?v[1]:v;
+const isDel=v=>Array.isArray(v)&&v[0]==='$d';
+const encItem=(v,o)=>{if(!_po(v))return {$v:encV(v)};const r={};Object.keys(v).forEach(k=>{if(v[k]!==undefined)r[k]=encV(v[k])});if(o!=null)r._o=o;return r};
+const decItem=v=>{if(!_po(v))return undefined;if('$v' in v)return decV(v.$v);const r={};Object.keys(v).forEach(k=>{if(k==='_o'||isDel(v[k]))return;r[k]=decV(v[k])});return r};
+/* 배열 순서 값: 이미 아는 항목은 그 값, 새 항목은 앞뒤 값 사이 */
+function ordAssign(col,L){const M=SYNC.ord[col]||(SYNC.ord[col]=new Map());L.forEach((x,i)=>{if(M.has(x.id))return;let p=null,n=null;for(let j=i-1;j>=0;j--)if(M.has(L[j].id)){p=M.get(L[j].id);break}for(let j=i+1;j<L.length;j++)if(M.has(L[j].id)){n=M.get(L[j].id);break}
+ M.set(x.id,p!=null&&n!=null?(p+n)/2:p!=null?p+1:n!=null?n-1:0)});return M}
+/* 공유 상태(메모리 모양) → 문서들 {docId:{key:encItem}} */
+function toDocs(o){const D={meta:{v:10}};allDocs().forEach(d=>{D[d]=D[d]||{}});
+ S_MAP.forEach(c=>{const m=o[c]||{};Object.keys(m).forEach(k=>{if(KEY_OK.test(k))D[docOf(c,k)][k]=encItem(m[k])})});
+ S_ARR.forEach(c=>{const L=(o[c]||[]).filter(x=>_po(x)&&x.id!=null&&KEY_OK.test(String(x.id)));const M=ordAssign(c,L);L.forEach(x=>{D[docOf(c,x.id)][x.id]=encItem(x,M.get(x.id))})});
+ S_SET.forEach(c=>(o[c]||[]).forEach(k=>{if(KEY_OK.test(k))D[docOf(c,k)][k]=1}));return D}
+/* 문서들 → 공유 상태(메모리 모양). 지운 항목(null)·지운 칸('$d')은 빠짐 */
+function fromDocs(D){const o={};S_MAP.forEach(c=>o[c]={});S_ARR.forEach(c=>o[c]=[]);S_SET.forEach(c=>o[c]=[]);const ordT={};
+ Object.keys(D).forEach(d=>{const c=d.split('.')[0],body=D[d];if(!_po(body)||!S_COLS.includes(c))return;Object.keys(body).forEach(k=>{if(!KEY_OK.test(k))return;const v=body[k];if(v==null)return;
+  if(S_SET.includes(c)){if(v)o[c].push(k);return}const it=decItem(sanV(v));if(it===undefined)return;
+  if(S_MAP.includes(c))o[c][k]=it;else{if(!_po(it))return;it.id=k;o[c].push(it);(ordT[c]=ordT[c]||new Map()).set(k,typeof v._o==='number'?v._o:0)}})});
+ S_ARR.forEach(c=>{const M=ordT[c]||new Map();o[c].sort((a,b)=>M.get(a.id)-M.get(b.id)||String(a.id).localeCompare(String(b.id)));const G=SYNC.ord[c]||(SYNC.ord[c]=new Map());M.forEach((v,k)=>G.set(k,v))});
+ S_SET.forEach(c=>o[c].sort());return o}
+/* 패치: 두 문서 묶음의 차이(항목 단위, 항목 안은 칸 단위) */
+function diffDocs(A,B){const P={};Object.keys(B).forEach(d=>{const a=A[d]||{},b=B[d],p={};
+  Object.keys(b).forEach(k=>{const x=a[k],y=b[k];if(stab(x)===stab(y))return;if(!_po(x)||!_po(y)){p[k]=y;return}const q={};Object.keys(y).forEach(f=>{if(stab(x[f])!==stab(y[f]))q[f]=y[f]});Object.keys(x).forEach(f=>{if(!(f in y))q[f]=['$d']});if(Object.keys(q).length)p[k]=q});
+  Object.keys(a).forEach(k=>{if(!(k in b))p[k]=null});if(Object.keys(p).length)P[d]=p});return P}
+/* update 와 같은 규칙으로 문서에 패치 적용(일반 객체끼리만 재귀, 나머지는 통째) */
+const mergeUp=(t,p)=>{const r=_po(t)?{...t}:{};Object.keys(p).forEach(k=>{r[k]=_po(p[k])&&_po(r[k])?mergeUp(r[k],p[k]):p[k]});return r};
+/* 이 기기에만 두는 값: 알림 읽음(NSEEN), 아이 모드 잠금(GU.lock), 로그인 */
+const DEV_KEY='proto.dev'+(SEED_BIG?'.big':'');
+const getDev=()=>{if(SYNC.dev)return SYNC.dev;let d=null;try{d=JSON.parse(localStorage.getItem(DEV_KEY)||'null')}catch(e){}if(!d||typeof d!=='object')d={};if(!d.tag)d.tag='d'+Math.random().toString(36).slice(2,6);d.seq=+d.seq||0;d.kids=Array.isArray(d.kids)?d.kids:[];d.locks=_po(d.locks)?d.locks:{};d.nseen=Array.isArray(d.nseen)?d.nseen:[];return SYNC.dev=d};
+const devPut=()=>{const d=getDev();try{d.seq=Math.max(d.seq,seq);d.nseen=[...NSEEN].slice(-400);d.locks={};Object.keys(GU).forEach(f=>{if(GU[f].lock)d.locks[f]=GU[f].lock});localStorage.setItem(DEV_KEY,JSON.stringify(d))}catch(e){}};
+/* 공유 상태 스냅 = 메모리 원본에서 기기 값 뺀 것 */
+const shSnap=()=>{const o=_snap();delete o.v;delete o.seq;delete o.NSEEN;Object.values(o.GU||{}).forEach(g=>{delete g.lock});return o};
+const devLocks=()=>{const L={};Object.keys(GU).forEach(f=>{if(GU[f].lock)L[f]=GU[f].lock});return L};
+function shApply(o){const L={...(getDev().locks||{}),...devLocks()},ns=[...NSEEN];/* 복사해서 넣음(메모리 항목이 base와 같은 객체면 바꾼 것이 비교에서 사라짐) */_apply({...JSON.parse(JSON.stringify(o)),seq,NSEEN:ns});Object.keys(L).forEach(f=>{if(GU[f])GU[f].lock=L[f]})}
+/* 지금 원격 보기 = 받은 문서 + 아직 확인 안 된 내 쓰기 */
+const docView=d=>(SYNC.pend[d]||[]).reduce((t,p)=>mergeUp(t,p.p),SYNC.raw[d]);
+const remoteState=()=>{const D={};Object.keys(SYNC.raw).concat(Object.keys(SYNC.pend)).forEach(d=>{const v=docView(d);if(v!==undefined)D[d]=v});return fromDocs(D)};
+const dbErr=e=>(e&&e.code)||'unavailable';
+function syncRO(code){SYNC.ro=code==='quota_exceeded'?'full':code==='size'?'size':'ro';SYNC.q={};SYNC.pend={};/* 저장 못 한 내 변경은 되돌림(받은 원격 값으로) */const t=remoteState();shApply(t);SYNC.base=t;S.toast=SYNC.ro==='ro'?'지금은 보기만 할 수 있어요 · 바꾼 내용은 저장되지 않았어요':'저장 공간이 가득 차서 바꿀 수 없어요';S.toastErr=1;if(typeof render==='function')render()}
+/* 문서마다 쓰기 1개씩: 앞 쓰기가 끝나야 다음(겹치면 패치를 합쳐 한 번에) */
+function enqueue(d,p){const q=SYNC.q[d]||(SYNC.q[d]={busy:false,next:null});q.next=q.next?mergeUp(q.next,p):p;const pe={p,ok:false};(SYNC.pend[d]=SYNC.pend[d]||[]).push(pe);(q.pe=q.pe||[]).push(pe);pump(d)}
+async function pump(d){const q=SYNC.q[d];if(!q||q.busy||!q.next||SYNC.ro)return;const p=q.next,pes=q.pe||[];q.next=null;q.pe=[];q.busy=true;
+ const ref=SYNC.db.doc('s/'+d),known=SYNC.raw[d]!==undefined;
+ const go=()=>known?ref.update(p):ref.set(mergeUp({},p));
+ try{SYNC.writes++;try{await go()}catch(e){if(dbErr(e)!=='unavailable')throw e;await new Promise(r=>setTimeout(r,300+Math.random()*600));SYNC.writes++;await go()}
+  pes.forEach(x=>{x.ok=true;x.okAt=Date.now()});SYNC.err=''}
+ catch(e){const c=dbErr(e);if(c==='unavailable'||c==='resource_exhausted'){q.next=q.next?mergeUp(p,q.next):p;q.pe=[...pes,...(q.pe||[])];SYNC.err='save';SYNC.errShown=true;S.toast='저장하지 못했어요 · 연결되면 자동으로 다시 보내요';S.toastErr=1}
+  else syncRO(c);if(typeof render==='function')render()}
+ finally{q.busy=false}if(q.next&&!SYNC.err)pump(d);else if(!SYNC.err&&SYNC.errShown&&!syncUnsent()){SYNC.errShown=false;softRender()}}
+/* 저장(db 모드): 바뀐 칸만 보냄. 읽기 전용이면 바꾼 것을 되돌리고 안내 */
+function syncSave(){devPut();if(SYNC.st!=='live'||!SYNC.base)return true;const mine=shSnap();const A=toDocs(SYNC.base),B=toDocs(mine),P=diffDocs(A,B);if(!Object.keys(P).length)return true;
+ if(SYNC.ro){shApply(SYNC.base);S.toast=SYNC.ro==='full'?'저장 공간이 가득 차서 바꿀 수 없어요':'지금은 보기만 할 수 있어요 · 바꾼 내용은 저장되지 않았어요';S.toastErr=1;return false}
+ for(const d of Object.keys(P)){const sz=JSON.stringify(mergeUp(docView(d)||{},P[d])).length;if(sz>DOC_MAX){shApply(SYNC.base);SYNC.ro='size';S.toast='저장 공간이 가득 차서 바꿀 수 없어요';S.toastErr=1;return false}}
+ if(SYNC.err)Object.keys(SYNC.q).forEach(d=>{SYNC.err='';pump(d)});
+ Object.keys(P).forEach(d=>enqueue(d,P[d]));SYNC.base=mine;return true}
+/* 원격 스냅샷 → 병합·다시 그림 */
+function onSnap(snap){const seen=new Set();(snap.docs||[]).forEach(x=>{seen.add(x.id);if(x.exists===false)delete SYNC.raw[x.id];else{try{SYNC.raw[x.id]=JSON.parse(JSON.stringify(x.data()||{}))}catch(e){}}});
+ Object.keys(SYNC.raw).forEach(d=>{if(!seen.has(d))delete SYNC.raw[d]});
+ /* 확인된 내 쓰기는 확인 뒤 첫 스냅샷에서 덮어 보기에서 뺌(db는 확인한 쓰기를 그 뒤 스냅샷에 담아 보냄). 다른 기기가 더 늦게 쓴 값을 내 옛 값으로 가리지 않게 */
+ const now=Date.now();Object.keys(SYNC.pend).forEach(d=>{SYNC.pend[d]=SYNC.pend[d].filter(x=>{if(!x.ok)return true;x.n=(x.n||0)+1;const r=SYNC.raw[d];return !(r!==undefined&&stab(mergeUp(r,x.p))===stab(r)||x.n>=1||now-x.okAt>5000)});if(!SYNC.pend[d].length)delete SYNC.pend[d]});
+ const fc=!!(snap.metadata&&snap.metadata.fromCache);if(!fc){SYNC.loaded=true;SYNC.stale=false;SYNC.slow=false;clearTimeout(SYNC.timer)}
+ if(!SYNC.raw.meta){if(SYNC.loaded){SYNC.st='empty';render()}return}
+ const t=remoteState();
+ if(SYNC.st!=='live'){shApply(t);SYNC.base=t;SYNC.st='live';sessRestore();render();return}
+ const before=shSnap(),r=storeMerge(SYNC.base,before,t);shApply(r.o);SYNC.base=t;
+ const after=shSnap(),ch=diffDocs(toDocs(before),toDocs(after)),hit=SYNC.editKeys&&Object.keys(ch).some(d=>Object.keys(ch[d]).some(k=>SYNC.editKeys.has(d.split('.')[0]+'#'+k)));
+ if(r.C.length||hit){S.toast='다른 기기에서 먼저 바꿨어요. 다시 확인해 주세요';S.toastErr=1}
+ remoteGate();if(Object.keys(ch).length||hit)softRender()}
+/* 원격 변경 뒤 이 기기 로그인·권한 다시 확인(계정 삭제·역할 변경·아이 삭제·승인 취소) */
+function remoteGate(){const w=S.who;if(!w)return;const a=w.lid&&ACCT[w.lid];const bad=!whoOk(w)||(w.lid&&(!a||a.id!==w.id||a.role!==w.role))||(w.role==='teacher'&&STAFF[w.id]&&STAFF[w.id].off);
+ if(bad){logoutTo(0);S.toast='계정 정보가 바뀌었어요. 다시 로그인해 주세요';S.toastErr=1;sessPut();render();return}}
+/* 다시 그리기: 입력 칸에 커서가 있으면 미뤘다가 칸을 떠날 때, 시트 입력값·스크롤은 유지 */
+function softRender(){const a=document.activeElement;if(a&&a.closest&&a.closest('form')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){SYNC.deferred=true;return}SYNC.deferred=false;
+ const f=document.querySelector('.sheet form'),sn=f?formSnap(f):null,m=$('main'),top=m?m.scrollTop:0,pan=document.querySelector('.sheet .pan'),pt=pan?pan.scrollTop:0;render();if(sn)formRestore(sn);const m2=$('main');if(m2)m2.scrollTop=top;const p2=document.querySelector('.sheet .pan');if(p2)p2.scrollTop=pt}
+document.addEventListener('focusout',()=>{if(SYNC.deferred)setTimeout(()=>{if(SYNC.deferred)softRender()},0)});
+function onSnapErr(e){const c=dbErr(e);if(c==='unavailable'&&SYNC.resub<1){SYNC.resub++;setTimeout(syncSub,1500);return}if(c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){SYNC.ro='ro'}SYNC.err='sub';SYNC.slow=true;render()}
+function syncSub(){clearTimeout(SYNC.timer);SYNC.timer=setTimeout(()=>{if(!SYNC.loaded){SYNC.stale=true;SYNC.slow=true;render()}},+(DEV&&(/[?&]dbt=(\d+)/.exec(location.search)||[])[1])||10000);
+ try{SYNC.db.collection('s').onSnapshot(onSnap,onSnapErr)}catch(e){onSnapErr(e)}}
+/* 이 기기 로그인 기억(공유 저장소 모드: localStorage, db에는 안 씀) */
+const sessPut=()=>{if(!SYNC.on)return;const d=getDev();d.sess=S.who&&!S.kidLock?{who:S.who}:null;devPut()};
+function sessRestore(){const d=getDev();NSEEN.clear();(d.nseen||[]).forEach(k=>NSEEN.add(k));Object.keys(d.locks||{}).forEach(f=>{if(GU[f])GU[f].lock=d.locks[f]});
+ const lk=Object.entries(GU).find(([,g])=>g.lock&&KIDS[g.lock.kid]&&g.kids.includes(g.lock.kid));if(lk){S.who={role:'kid',id:lk[1].lock.kid};S.pick='kid';S.kidLock={fam:lk[0]};return}
+ const w=d.sess&&d.sess.who;if(w&&whoOk(w)&&(!w.lid||ACCT[w.lid]&&ACCT[w.lid].id===w.id)){S.who=w;S.pick=w.role;S.tab=0;if(w.role==='parent'){S.kid=GU[w.id].kids[0]||null;S.fam=false}}}
+/* 시작: window.claude가 있으면 db를 기다림(로딩 화면), null이면 이 기기 저장으로 */
+function syncBoot(){let use=null;try{use=window.claude&&typeof window.claude.use==='function'?window.claude.use.bind(window.claude):null}catch(e){}if(!use)return false;
+ SYNC.st='wait';SYNC.timer=setTimeout(()=>{if(SYNC.st==='wait'){SYNC.slow=true;render()}},+(DEV&&(/[?&]dbt=(\d+)/.exec(location.search)||[])[1])||10000);
+ Promise.resolve().then(()=>use('db')).then(db=>{if(SYNC.st!=='wait')return;clearTimeout(SYNC.timer);if(!db){syncLocal();return}
+  SYNC.db=db;SYNC.on=true;SYNC.st='load';SYNC.slow=false;const d=getDev();NIDTAG=d.tag;seq=Math.max(seq,d.seq||0);S.who=null;render();syncSub()},()=>{if(SYNC.st==='wait')syncLocal()});return true}
+/* db를 못 쓰면(없음·사용자가 고름) 이 기기 저장으로 계속 */
+function syncLocal(){clearTimeout(SYNC.timer);SYNC.st='local';SYNC.on=false;SYNC.slow=false;load();render()}
+ACT.goLocal=()=>{if(SYNC.st==='wait')syncLocal()};
+/* 아이디 선점(가입): 이 기기 저장이면 ACCT만, 공유 저장소면 u/<아이디> 문서를 짧게 잠그고(acquire) 없을 때만 씀 */
+async function claimLid(lid,role){need(/^[a-z0-9-]{3,20}$/.test(lid),'아이디는 영문 소문자·숫자·- 3~20자예요');need(!ACCT[lid],'이미 있는 아이디예요 · 다른 아이디를 넣어 주세요');if(!SYNC.on)return;
+ const ref=SYNC.db.doc('u/'+lid);let r;try{r=await ref.acquire({holder:getDev().tag+':'+lid,ttlMs:8000})}catch(e){throw new Error('지금은 가입할 수 없어요 · 잠시 뒤 다시 해 주세요')}
+ need(r&&r.acquired,'다른 기기에서 같은 아이디로 가입하고 있어요 · 다른 아이디를 넣어 주세요');const g=await ref.get(),gd=g.exists&&g.data()||{};need((!g.exists||gd.by===getDev().tag)&&!ACCT[lid],'이미 있는 아이디예요 · 다른 아이디를 넣어 주세요');
+ await ref.set({role,at:TODAY,by:getDev().tag})}
+/* 자동으로 만드는 로그인 아이디(아이·초대 보호자·추가 선생님): 공유 저장소면 기기 표시를 붙여 기기끼리 겹치지 않게 */
+const lidNew=(base,role,n0)=>{let n=n0||Object.values(ACCT).filter(a=>a.role===role).length+1;const tg=SYNC.on?getDev().tag:'';while(ACCT[base+n+tg])n++;return base+n+tg};
+/* 화면 상태 줄: 저장 방식 · 연결 상태 */
+const modeTxt=()=>SYNC.on?'공유 저장소 · 모든 기기 반영':'이 기기에만 저장';
+const syncBanner=()=>{if(!SYNC.on)return '';const L=[];if(SYNC.ro)L.push(SYNC.ro==='ro'?'보기만 할 수 있어요 · 바꾼 내용은 저장되지 않아요':'저장 공간이 가득 찼어요 · 새로 저장할 수 없어요');else if(SYNC.err==='save')L.push('저장 대기 중 · 연결되면 자동으로 보내요');else if(S.offline)L.push('인터넷이 끊겼어요 · 다시 연결되면 다른 기기 변경이 보여요');else if(SYNC.stale)L.push('최신 내용을 아직 못 받았어요 · 다른 기기 변경이 늦게 보일 수 있어요');if(_AT)L.push(`시각 이동 중(${md(TODAY)} ${NOW}) · 다른 기기와 날짜가 다를 수 있어요`);
+ return L.map(t=>`<div class="offline" role="status" data-sync="1">${esc(t)}</div>`).join('')};
+/* 로딩·빈 db 화면 */
+function syncScreen(){if(SYNC.st==='wait'||SYNC.st==='load')return `<div class="launch auth" id="syncload"><h1 class="auth-h">공유 저장소에서 불러오는 중</h1><p class="auth-p">${SYNC.slow?'연결이 늦어지고 있어요 · 인터넷 연결을 확인해 주세요':'잠시만 기다려 주세요'}</p>${SYNC.slow&&SYNC.st==='wait'?'<button class="btn full u-mt12" data-act="goLocal">이 기기에만 저장하고 쓰기</button>':''}</div>`;
+ if(SYNC.st==='empty')return `<div class="launch auth" id="syncempty"><h1 class="auth-h">공유 데이터가 아직 없어요</h1><p class="auth-p">관리자가 시작 데이터를 넣으면 이 화면에 바로 보여요. 이 기기에서는 아무것도 저장하지 않았어요.</p><p class="auth-foot">${esc(modeTxt())}</p></div>`;return ''}
+/* 개발 주소에서만: 검증 스크립트가 원본 값을 읽는 창구(e2e_prop) */
+if(DEV)window.__t={snap:()=>_snap(),sync:()=>({on:SYNC.on,st:SYNC.st,ro:SYNC.ro,writes:SYNC.writes,pend:Object.keys(SYNC.pend).length,q:Object.values(SYNC.q).filter(q=>q.busy||q.next).length,stale:SYNC.stale}),docSizes:()=>{const D=toDocs(shSnap());return Object.fromEntries(Object.keys(D).map(d=>[d,JSON.stringify(D[d]).length]))},toDocs:o=>toDocs(o||shSnap()),docOf,push:(col,items)=>{const L={SES,OBS,NP}[col];items.forEach(x=>L.push(x))},saveNow:()=>save()};
+/* ===== v10.1 검수 V1·V2: 아이 로그인 = 가족 코드 + 이름 + 숫자 4자리(이 기기는 가족을 기억), 자동 계정은 무작위 비밀번호 ===== */
+const _rnd=(n,A)=>{let r;try{r=crypto.getRandomValues(new Uint32Array(n))}catch(e){r=Array.from({length:n},()=>Math.floor(Math.random()*4294967296))}return [...r].map(v=>A[v%A.length]).join('')};
+const tmpPw=()=>_rnd(8,'abcdefghjkmnpqrstuvwxyz23456789');
+async function kidPreNew(){const pin=_rnd(4,'0123456789'),lid=lidNew('kid','kid');return {lid,pin,...await pwMake(lid,pin)}}
+/* 가족 코드(보호자 화면 '학원 연결 관리'에 보임): 아이가 처음 기기에서 들어올 때 가족을 찾는 6자리 */
+const famCodeOf=f=>{const g=GU[f];if(!g)return '';if(!g.fcode){let c;do{c=_rnd(6,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789')}while(Object.values(GU).some(x=>x.fcode===c));g.fcode=c}return g.fcode};
+/* 이 기기가 기억하는 가족(보호자가 이 기기에서 로그인했거나 아이가 가족 코드로 들어온 가족) */
+const famRemember=f=>{if(!f)return;const d=getDev();d.fams=Array.isArray(d.fams)?d.fams:[];if(!d.fams.includes(f)){d.fams.push(f);devPut()}};
+const famKnown=()=>{const d=getDev();return (Array.isArray(d.fams)?d.fams:[]).filter(f=>GU[f])};
+/* 아이 숫자 비밀번호 5번 틀리면 5분 쉼(이 기기에만 기록) */
+const kidLockLeft=()=>{const l=getDev().klock;return l&&l.until>Date.now()?Math.ceil((l.until-Date.now())/1000):0};
+const kidFail=()=>{const d=getDev(),l=d.klock=d.klock&&(!d.klock.until||d.klock.until>Date.now())?d.klock:{n:0,until:0};l.n=(l.n||0)+1;if(l.n>=5){l.n=0;l.until=Date.now()+5*60000}devPut();return l};
+const kidFailReset=()=>{const d=getDev();d.klock=null;devPut()};
+/* 검수 V5: 공유 저장소의 격리는 화면 단위 — 저장소 문서는 초대받은 사람 모두가 읽을 수 있음(서버 단계 RLS에서 차단) */
+const SHARE_NOTE='시제품 공유 데이터는 초대받은 사람 모두가 읽을 수 있어요. 가상 정보만 넣어 주세요';
+/* ===== 검수 V4: 보내지 못한 저장 — 15초마다·인터넷 다시 연결되면 다시 보냄, 남아 있으면 창 닫기 전 경고, '저장 대기 중' 표시 ===== */
+const syncUnsent=()=>SYNC.on&&(Object.values(SYNC.q).some(q=>q.busy||q.next)||Object.values(SYNC.pend).some(L=>L.some(x=>!x.ok)));
+function syncRetry(){if(!SYNC.on||SYNC.ro)return;SYNC.err='';Object.keys(SYNC.q).forEach(pump)}
+setInterval(()=>{if(SYNC.on&&SYNC.err==='save')syncRetry()},15000);
+window.addEventListener('online',()=>{if(SYNC.on)syncRetry()});
+window.addEventListener('beforeunload',e=>{if(syncUnsent()){e.preventDefault();e.returnValue='저장하지 못한 내용이 있어요';return e.returnValue}});
 /* ================= C6-U1 추가 권한 · 같은 아이 합치기 · 보호자 진입 (SYS) ================= */
 /* 추가 권한 표(여기 한 곳): 원장=선생님·반·원생 추가, 보호자 초대 / 교사=담당 반 원생 추가 요청(원장 승인) / 보호자=아이 추가·아이별 학원 연결 요청·다른 보호자 초대 / 아이=없음(숙제 체크만) */
 const ADD_RIGHTS={owner:['teacher','class','student','parentInvite'],teacher:['studentReq'],parent:['kid','acLink','coGuardian'],kid:[]};
@@ -1741,7 +1940,8 @@ const clsCode=c=>CLS[c]?CLS[c].code||(CLS[c].code=newCode('cls|'+c)):'';
 const clsOfCode=k=>Object.keys(CLS).find(c=>CLS[c].code===k);
 /* 아이 만들기: 같은 가족에 같은 이름 아이가 있으면 새로 만들지 않음(중복 금지) */
 function kidMake(f,name,grade,pin){const ex=famKidByName(f,name);if(ex)return {id:ex,lid:lidOf('kid',ex),old:1};
- const id=nid();KIDS[id]={name:String(name).trim(),grade:+grade||1,c:'#d0698a'};GU[f].kids.push(id);let n=Object.values(ACCT).filter(a=>a.role==='kid').length+1;while(ACCT['kid'+n])n++;acctAdd('kid'+n,'kid',id,pin||DEMO_PW.kid);return {id,lid:'kid'+n}}
+ /* 아이 계정 비밀번호는 미리 만든 해시만(pin={lid,h,salt} 또는 S.kidPre — 비동기 해시를 먼저 계산) */const pre=pin&&typeof pin==='object'?pin:S.kidPre;need(pre&&pre.h,'아이 비밀번호를 먼저 정해 주세요');S.kidPre=null;
+ const id=nid();KIDS[id]={name:String(name).trim(),grade:+grade||1,c:'#d0698a'};GU[f].kids.push(id);const l=pre.lid||lidNew('kid','kid');acctAdd(l,'kid',id,pre);famRemember(f);return {id,lid:l,pin:pre.pin||null}}
 const linkActive=(s,k,how)=>{const st=ST[s];if(INV[s])st.usedCode=INV[s].code;st.kid=k;st.link='active';st.req=TODAY;st.reqBy=how;delete INV[s];delete st.sugNo;Object.values(GU).forEach(g=>{if(g.inv)g.inv=g.inv.filter(x=>x!==s)})};
 /* 같은 학원 안 같은 원생(이름 + 보호자 연락처 같음) */
 const stSame=(a,name,tel)=>Object.keys(ST).find(s=>{const st=ST[s];return st.ac===a&&!st.left&&st.name===String(name).trim()&&telN(tel)&&telN(st.tel)===telN(tel)})||null;
@@ -1750,7 +1950,7 @@ function famSug(f){const g=GU[f];if(!g)return [];return Object.keys(ST).filter(s
 /* 원장이 원생 추가(연락처)·초대할 때 보호자 진입 만들기: 같은 연락처 가족이 있으면 그 가족에 제안만(새 보호자 X), 없으면 '○○ 보호자(초대 받음)' 계정 */
 function guardEntry(s){const st=ST[s];if(!st||st.kid||st.left)return null;const f0=famByTel(st.tel);if(f0)return f0;
  const f1=Object.keys(GU).find(f=>(GU[f].inv||[]).includes(s));if(f1)return f1;
- const f=nid();GU[f]={name:`${st.name} 보호자`,kids:[],tel:st.tel||'',inv:[s]};let n=Object.values(ACCT).filter(a=>a.role==='parent').length+1;while(ACCT['parent'+n])n++;acctAdd('parent'+n,'parent',f,DEMO_PW.adult);ACCT['parent'+n].nm=`${st.name} 보호자`;ACCT['parent'+n].inv=1;return f}
+ /* 검수 V2: 미리 만든 보호자 계정은 없음 — 같은 연락처로 가입하거나 초대 코드로 시작하면 이 가족에 들어옴 */const f=nid();GU[f]={name:`${st.name} 보호자`,kids:[],tel:st.tel||'',inv:[s]};return f}
 /* C8-51: 아이 정보 고치기·삭제(보호자 전용). 삭제 = 그 아이의 학원 연결 해제·대기 요청 취소·아이 로그인 삭제, 학원 기록 원본은 보관 */
 function kidUpd(k,o){const f=S.who&&S.who.id;need(S.who&&S.who.role==='parent'&&kidOk(S.who,k));const name=(o||{}).name,grade=+(o||{}).grade;const n=String(name||'').trim();need(n,'이름을 적어 주세요');need([...n].length<=10,'이름은 10자까지 적어요');need(grade>=1&&grade<=6,'학년을 골라 주세요');need(!GU[f].kids.some(x=>x!==k&&KIDS[x].name===n),'같은 이름의 아이가 이미 있어요');KIDS[k].name=n;KIDS[k].grade=grade}
 function kidDel(k){const f=S.who&&S.who.id;need(S.who&&S.who.role==='parent'&&kidOk(S.who,k));Object.keys(ST).filter(s=>ST[s].kid===k&&ST[s].link!=='none').forEach(s=>{const p=ST[s].link==='pending';detach(s);if(!p)ST[s].unlinked=TODAY});LREQ.filter(x=>x.k===k&&x.status==='wait').forEach(x=>{x.status='cancel';x.done=TODAY});
@@ -1763,9 +1963,11 @@ function famGuards(f){f=f||(S.who&&S.who.id);if(!GU[f])return [];const L=Object.
 const linkWaits=f=>LREQ.filter(x=>x.fam===(f||(S.who&&S.who.id))&&KIDS[x.k]&&(x.status==='wait'||x.status==='no'&&dd(x.done,TODAY)<7)).map(x=>({k:x.k,txt:x.status==='wait'?`${KIDS[x.k].name} · ${AC[x.ac].name}에 ${md(x.at)} 연결을 요청했어요. 학원이 승인하면 기록이 보여요${x.gw&&x.cls&&CLS[x.cls]?` · ${gradeTxt(x.cls)} 반이에요 · 학년을 확인해 주세요`:''}`:`${KIDS[x.k].name} · ${josa(AC[x.ac].name,'이')} 연결을 승인하지 않았어요. 학원에 문의해 주세요`}));
 
 /* ---- 보호자: 학원 제안 수락·거절, 학원 연결 요청, 다른 보호자 초대 ---- */
-ACT.sugOk=d=>{need(S.who&&S.who.role==='parent');const f=S.who.id,x=famSug(f).find(y=>y.s===d.s);need(x,'연결할 수 없는 기록이에요');
- const k=d.k&&GU[f].kids.includes(d.k)?d.k:(x.k||kidMake(f,x.name,x.grade).id);linkActive(d.s,k,'tel');const a=Object.keys(ACCT).find(l=>ACCT[l].id===f&&ACCT[l].inv);if(a)delete ACCT[a].inv;
- S.kid=k;S.fam=false;S.stack=[];S.tab=0;S.sheet=null;S.toast=`${KIDS[k].name} 연결했어요`};
+/* 새 아이를 만들면 아이 비밀번호(숫자 4자리)를 무작위로 정해 한 번 보여 줌 — 해시를 먼저 계산(비동기) */
+ACT.sugOk=async d=>{need(S.who&&S.who.role==='parent');const f0=S.who.id,x0=famSug(f0).find(y=>y.s===d.s);need(x0,'연결할 수 없는 기록이에요');if(!(d.k&&GU[f0].kids.includes(d.k))&&!x0.k)S.kidPre=await kidPreNew();sugOkRun(d)};
+const sugOkRun=d=>{const f=S.who.id,x=famSug(f).find(y=>y.s===d.s);need(x,'연결할 수 없는 기록이에요');
+ let km=null;const k=d.k&&GU[f].kids.includes(d.k)?d.k:(x.k||(km=kidMake(f,x.name,x.grade)).id);linkActive(d.s,k,'tel');const a=Object.keys(ACCT).find(l=>ACCT[l].id===f&&ACCT[l].inv);if(a)delete ACCT[a].inv;
+ S.kid=k;S.fam=false;S.stack=[];S.tab=0;S.sheet=null;S.toast=`${KIDS[k].name} 연결했어요`+(km&&km.pin?` · 아이 비밀번호 ${km.pin}(아이에게 알려 주세요)`:'')};
 ACT.sugNo=d=>{need(S.who&&S.who.role==='parent');const f=S.who.id;need(famSug(f).some(y=>y.s===d.s));(ST[d.s].sugNo=ST[d.s].sugNo||[]).push(f);if(GU[f].inv)GU[f].inv=GU[f].inv.filter(x=>x!==d.s);S.toast='우리 아이가 아니라고 표시했어요'};
 function acReq(a,k,how,cls){need(canAdd(S.who,'acLink'));const f=S.who.id;if(!kidGate(k))return;need(AC[a],'없는 학원이에요');
  if(Object.values(ST).some(s=>s.kid===k&&s.ac===a&&!s.left&&s.link!=='none'))throw new Error('이미 연결됐거나 확인 중인 학원이에요');
@@ -1792,15 +1994,18 @@ SHEETS.guinv=()=>{const f=S.who&&S.who.id;if(!famCur())return '';const P=Object.
 
 /* ---- 초대 받은 보호자 첫 화면(아이 0명): 초대 수락 한 번 → 아이·학원 기록 ---- */
 function invAcceptPage(){const f=S.who.id,g=GU[f],L=famSug(f);
- return `<div class="launch auth"><h1 class="auth-h">${esc(g.name)}님, 초대가 왔어요</h1><p class="auth-p">학원이 등록한 아이가 우리 아이가 맞으면 수락해요. 수락하면 그 학원 기록만 보여요.</p><div class="clist auth-form" id="invacc">${L.map(x=>`<div class="crow"><span class="ct"><b>${esc(x.name)} · 초${x.grade}</b><span>${esc(x.ac)}</span></span><span class="cv"><button class="btn pri" data-act="sugOk" data-s="${x.s}">초대 수락</button></span></div>`).join('')||'<p class="sub">받은 초대가 없어요 · 학원에서 초대 코드를 받으면 메뉴 대신 여기에서 연결돼요</p>'}</div>${L.length?`<p class="auth-foot">우리 아이가 아니면 <button class="tlink" data-act="sugNo" data-s="${L[0].s}">아니에요</button></p>`:''}<button class="btn ghost auth-back" data-restart>${ic('back',16)} 처음 화면</button></div>`}
+ return `<div class="launch auth"><h1 class="auth-h">${L.length?`${esc(g.name)}님, 초대가 왔어요`:`${esc(g.name)}님, 반가워요`}</h1><p class="auth-p">${L.length?'학원이 등록한 아이가 우리 아이가 맞으면 수락해요. 수락하면 그 학원 기록만 보여요.':'우리 아이를 먼저 추가해요.'}</p><div class="clist auth-form" id="invacc">${L.map(x=>`<div class="crow"><span class="ct"><b>${esc(x.name)} · 초${x.grade}</b><span>${esc(x.ac)}</span></span><span class="cv"><button class="btn pri" data-act="sugOk" data-s="${x.s}">초대 수락</button></span></div>`).join('')||'<p class="sub">받은 초대가 없어요 · 학원에서 초대 코드를 받으면 메뉴 대신 여기에서 연결돼요</p>'}</div>${L.length?`<p class="auth-foot">우리 아이가 아니면 <button class="tlink" data-act="sugNo" data-s="${L[0].s}">아니에요</button></p>`:''}<button class="btn pri full u-mt12" data-sheet="addkid">${ic('plus',16)} 우리 아이 추가</button><p class="auth-foot">아이를 추가한 뒤 학원에서 받은 초대 코드를 넣으면 기록이 모여요</p><button class="btn ghost auth-back" data-restart>${ic('back',16)} 로그아웃</button></div>`}
 
 /* ---- 시작 화면: 초대 코드로 시작(학원 아이 초대 코드 → 새 가족 / 보호자 초대 코드 → 같은 가족) ---- */
 function joinPage(){return `<div class="launch auth"><button class="btn ghost auth-back" data-joinback="1">${ic('back',16)} 계정 고르기</button><h1 class="auth-h">초대 코드로 시작</h1><p class="auth-p">학원이 보낸 반 코드·아이 초대 코드, 또는 가족이 보낸 보호자 초대 코드를 넣어요</p>
- <form id="join" class="auth-form" autocomplete="off"><label for="f_jc">초대 코드</label><input id="f_jc" required maxlength="6" placeholder="6자리" autocapitalize="characters" value="${esc((S.joinV||{}).c||'')}"><label for="f_jn">부르는 이름</label><input id="f_jn" required maxlength="10" placeholder="예: 엄마, 아빠" value="${esc((S.joinV||{}).n||'')}"><label for="f_jt">연락처 (가상 · 학원 초대 코드일 때)</label><input id="f_jt" inputmode="tel" maxlength="13" placeholder="010-0000-0000" value="${esc((S.joinV||{}).t||'')}">${joinStep2()}${CFG.login?`<label for="f_jl">아이디</label><input id="f_jl" autocapitalize="none" required><label for="f_jp">비밀번호</label><input id="f_jp" type="password" required minlength="4" autocomplete="new-password">`:''}${S.joinErr?`<p class="auth-err" role="alert">${esc(S.joinErr)}</p>`:''}<button class="btn pri full" type="submit">시작하기</button></form><p class="auth-foot">시제품 · 가상 코드만</p></div>`}
-FORMS.join=()=>{S.joinErr='';try{const c0=($('f_jc').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,''),jcl=!GINV[c0]&&clsOfCode(c0),c=jcl?joinClsKid(jcl):(S.joinCls=null,c0),nm=$('f_jn').value.trim()||'보호자',tel=($('f_jt')?.value||'').trim();
- let lid=CFG.login?$('f_jl').value.trim().toLowerCase():'',pw=CFG.login?$('f_jp').value:DEMO_PW.adult;if(CFG.login){need(/^[a-z0-9-]{3,20}$/.test(lid),'아이디는 영문 소문자·숫자 3~20자예요');need(!ACCT[lid],'이미 있는 아이디예요')}else{let n=Object.values(ACCT).filter(a=>a.role==='parent').length+1;while(ACCT['parent'+n])n++;lid='parent'+n}
+ <form id="join" class="auth-form" autocomplete="off"><label for="f_jc">초대 코드</label><input id="f_jc" required maxlength="6" placeholder="6자리" autocapitalize="characters" value="${esc((S.joinV||{}).c||'')}"><label for="f_jn">부르는 이름</label><input id="f_jn" required maxlength="10" placeholder="예: 엄마, 아빠" value="${esc((S.joinV||{}).n||'')}"><label for="f_jt">연락처 (가상 · 학원 초대 코드일 때)</label><input id="f_jt" inputmode="tel" maxlength="13" placeholder="010-0000-0000" value="${esc((S.joinV||{}).t||'')}">${joinStep2()}${CFG.login?`<label for="f_jl">아이디</label><input id="f_jl" autocapitalize="none" required><label for="f_jp">비밀번호</label><input id="f_jp" type="password" required minlength="6" autocomplete="new-password">`:''}${S.joinErr?`<p class="auth-err" role="alert">${esc(S.joinErr)}</p>`:''}<button class="btn pri full" type="submit">시작하기</button></form>${CFG.login?'<p class="auth-foot pw-note">시제품이에요. 실제로 쓰는 비밀번호는 넣지 마세요.</p>':''}<p class="auth-foot">시제품 · 가상 코드만</p></div>`}
+/* v10: 가입(아이디·비밀번호)을 겸하면 해시(crypto.subtle)·아이디 선점을 먼저 하고 나머지는 그대로 */
+FORMS.join=async()=>{S.joinH=null;if(CFG.login){const lid=String($('f_jl')?.value||'').trim().toLowerCase(),pw=$('f_jp')?.value||'';try{need(/^[a-z0-9-]{3,20}$/.test(lid),'아이디는 영문 소문자·숫자 3~20자예요');need(pw.length>=6,'비밀번호는 6자 이상이에요');const hp=await pwMake(lid,pw);await claimLid(lid,'parent');S.joinH={lid,...hp}}
+ catch(e){S.joinErr=e.message;S.joinV={c:$('f_jc')?.value||'',n:$('f_jn')?.value||'',t:$('f_jt')?.value||'',k:$('f_jk')?.value||'',kn:$('f_jkn')?.value||'',kg:(document.querySelector('[name=f_jkg]:checked')||{}).value||''};return}}const kp=await kidPreNew();S.kidPre=kp;joinRun();if(!S.kidPre&&S.who&&S.toast)S.toast+=` · 아이 비밀번호 ${kp.pin}(아이에게 알려 주세요)`;S.joinH=null;S.kidPre=null};
+const joinRun=()=>{S.joinErr='';try{const c0=($('f_jc').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,''),jcl=!GINV[c0]&&clsOfCode(c0),c=jcl?joinClsKid(jcl):(S.joinCls=null,c0),nm=$('f_jn').value.trim()||'보호자',tel=($('f_jt')?.value||'').trim();
+ let lid=CFG.login?$('f_jl').value.trim().toLowerCase():'',pw=CFG.login?$('f_jp').value:DEMO_PW.adult;if(CFG.login){need(/^[a-z0-9-]{3,20}$/.test(lid),'아이디는 영문 소문자·숫자 3~20자예요');need(!ACCT[lid],'이미 있는 아이디예요')}else lid=lidNew('parent','parent')
  if(c==='@name'){const kn=$('f_jkn').value.trim(),kg=(document.querySelector('[name=f_jkg]:checked')||{}).value;need(kn,'아이 코드나 아이 이름을 넣어 주세요');need(kg,'아이 학년을 골라 주세요');need(!famByTel(tel)||!Object.keys(ACCT).some(l=>ACCT[l].id===famByTel(tel)&&!ACCT[l].inv),'이미 가입한 보호자 연락처예요. 그 계정으로 들어가 반 코드를 넣어 주세요');
-  const f=famByTel(tel)||nid();if(!GU[f])GU[f]={name:`${kn} 보호자`,kids:[],tel};const k=kidMake(f,kn,+kg).id;acctAdd(lid,'parent',f,pw);ACCT[lid].nm=nm;S.join=false;S.joinCls=null;loginAs({role:'parent',id:f},lid);S.kid=k;acReq(CLS[jcl].ac,k,'cls',jcl);const gw=!gradeFits(jcl,kg);if(gw)LREQ.at(-1).gw=1;S.toast=gw?'요청했어요. 학년을 확인해 주세요':`${KIDS[k].name} 연결을 요청했어요`;return}
+  const f=famByTel(tel)||nid();if(!GU[f])GU[f]={name:`${kn} 보호자`,kids:[],tel};const k=kidMake(f,kn,+kg).id;acctAdd(lid,'parent',f,S.joinH&&S.joinH.lid===lid?S.joinH:{h:'',salt:'',alg:'none'});ACCT[lid].nm=nm;S.join=false;S.joinCls=null;loginAs({role:'parent',id:f},lid);S.kid=k;acReq(CLS[jcl].ac,k,'cls',jcl);const gw=!gradeFits(jcl,kg);if(gw)LREQ.at(-1).gw=1;S.toast=gw?'요청했어요. 학년을 확인해 주세요':`${KIDS[k].name} 연결을 요청했어요`;return}
  const gi=GINV[c];let f;
  if(gi){need(!gi.used,'이미 사용한 코드예요. 가족에게 새 코드를 받아 주세요');need(!gi.off,'취소된 코드예요. 가족에게 새 코드를 받아 주세요');need(gi.until>=TODAY,'만료된 코드예요. 가족에게 새 코드를 받아 주세요');f=gi.fam;gi.used=TODAY}
  else{need(!codeSpent(c),'이미 사용한 코드예요. 학원에 새 코드를 요청해 주세요');const s=Object.keys(INV).find(x=>INV[x].code===c);need(s&&ST[s],'없는 초대 코드예요. 받은 6자리를 확인해 주세요');const st=ST[s];need(INV[s].until>=TODAY,'만료된 코드예요. 학원에 새 코드를 요청해 주세요');need(!st.left&&st.link==='none'&&!st.kid,'이미 연결 중인 코드예요');
@@ -1809,7 +2014,7 @@ FORMS.join=()=>{S.joinErr='';try{const c0=($('f_jc').value||'').trim().toUpperCa
   if(!f){f=nid();GU[f]={name:`${st.name} 보호자`,kids:[],tel}}else if(tel&&!GU[f].tel)GU[f].tel=tel;
   const k=kidMake(f,st.name,st.grade).id;st.kid=k;st.link='pending';st.req=TODAY;st.reqBy='code';st.usedCode=c;/* C8-70 */if(telN(st.tel)&&telN(st.tel)===telN(tel)){st.link='active';st.autoAt=TODAY}delete INV[s];if(GU[f].inv)GU[f].inv=GU[f].inv.filter(x=>x!==s);
   Object.keys(ACCT).filter(l=>ACCT[l].id===f&&ACCT[l].inv).forEach(l=>delete ACCT[l])}
- acctAdd(lid,'parent',f,pw);ACCT[lid].nm=nm;S.join=false;S.joinCls=null;loginAs({role:'parent',id:f},lid);S.toast=gi?`${GU[f].name} 가족 화면에 들어왔어요`:Object.values(ST).some(x=>x.autoAt===TODAY&&GU[f].kids.includes(x.kid)&&x.link==='active')?'연결됐어요':'연결을 요청했어요'}
+ acctAdd(lid,'parent',f,S.joinH&&S.joinH.lid===lid?S.joinH:{h:'',salt:'',alg:'none'});ACCT[lid].nm=nm;S.join=false;S.joinCls=null;loginAs({role:'parent',id:f},lid);S.toast=gi?`${GU[f].name} 가족 화면에 들어왔어요`:Object.values(ST).some(x=>x.autoAt===TODAY&&GU[f].kids.includes(x.kid)&&x.link==='active')?'연결됐어요':'연결을 요청했어요'}
  catch(e){if(e.message==='@step'){S.joinErr='';}else S.joinErr=e.message;S.joinV={c:$('f_jc')?.value||'',n:$('f_jn')?.value||'',t:$('f_jt')?.value||'',k:$('f_jk')?.value||'',kn:$('f_jkn')?.value||'',kg:(document.querySelector('[name=f_jkg]:checked')||{}).value||''}}};
 /* C8 추가 C8-04: 가정통신문 반 코드로 시작 → 2단계(아이 코드, 없으면 아이 이름·학년). 아이 코드는 그 반 원생 것만, 이름이면 학원 승인 대기(LREQ) */
 function joinClsKid(cl){S.joinCls=cl;if(!$('f_jk'))throw new Error('@step');const kc=($('f_jk').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -1830,10 +2035,10 @@ function sreqLines(u){const L=SREQ.filter(x=>x.by===u&&(x.status==='wait'||dd(x.
 /* ---- 원장: 선생님 추가 · 원생 추가(연락처) · 승인(교사 요청·보호자 연결 요청) ---- */
 const ownAc=()=>S.who&&S.who.role==='owner'?STAFF[S.who.id].ac:null;
 SHEETS.addtch=()=>canAdd(S.who,'teacher')?`<p class="t1">선생님 추가</p><p class="sub">${esc(AC[ownAc()].name)} 선생님 계정이 생겨요. 이 학원 기록만 봐요.</p><form id="addtch"><label for="f_tn">이름</label><input id="f_tn" required maxlength="10" placeholder="예: 정미술"><button class="btn pri full u-mt16">추가</button></form>`:'';
-FORMS.addtch=()=>{need(canAdd(S.who,'teacher'));const a=ownAc(),n0=$('f_tn').value.trim();need(n0,'이름을 적어 주세요');const name=/(선생님|사범님)$/.test(n0)?n0:n0+' 선생님';
- need(!Object.values(STAFF).some(t=>t.ac===a&&t.name===name),'이미 있는 선생님이에요');const id=nid();STAFF[id]={name,ac:a,role:'teacher'};let n=2,b='teacher-'+a.toLowerCase();while(ACCT[b+n])n++;acctAdd(b+n,'teacher',id,DEMO_PW.adult);STAFF[id].lid=b+n;STAFF[id].at=TODAY;
+FORMS.addtch=async()=>{need(canAdd(S.who,'teacher'));const a=ownAc(),n0=$('f_tn').value.trim();need(n0,'이름을 적어 주세요');const name=/(선생님|사범님)$/.test(n0)?n0:n0+' 선생님';
+ need(!Object.values(STAFF).some(t=>t.ac===a&&t.name===name),'이미 있는 선생님이에요');/* 검수 V2·V5: 임시 비밀번호는 무작위, 만든 원장 화면에만 한 번 보여 주고 해시만 저장 */const tl=lidNew('teacher-'+a.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8),'teacher',2),tp=tmpPw(),hp=await pwMake(tl,tp);need(!Object.values(STAFF).some(t=>t.ac===a&&t.name===name),'이미 있는 선생님이에요');const id=nid();STAFF[id]={name,ac:a,role:'teacher'};acctAdd(tl,'teacher',id,hp);STAFF[id].lid=tl;S.tchPw={t:id,pw:tp};STAFF[id].at=TODAY;
  /* C8-71: 추가 직후 초대 문구 시트(복사) — 토스트만으로 끝내지 않음 */S.tchNew=id;S.sheet='tchinv';S.keepSheet=1;S.toast=`${josa(name,'을')} 추가했어요`};
-const tchInvText=id=>{const t=STAFF[id];if(!t)return '';return `[${AC[t.ac].name}] ${t.name}, 아이 배움 기록 앱에서 수업 기록을 시작해요. 앱 설치 후 선생님으로 들어가 아이디 ${t.lid||lidOf('teacher',id)}${josaOnly(t.lid||lidOf('teacher',id),'으로')} 로그인해요. 처음 비밀번호는 원장에게 받아요.`};
+const tchInvText=id=>{const t=STAFF[id];if(!t)return '';return `[${AC[t.ac].name}] ${t.name}, 아이 배움 기록 앱에서 수업 기록을 시작해요. 앱 설치 후 선생님으로 들어가 아이디 ${t.lid||lidOf('teacher',id)}${josaOnly(t.lid||lidOf('teacher',id),'으로')} 로그인해요. ${S.tchPw&&S.tchPw.t===id?`처음 비밀번호는 ${S.tchPw.pw}예요. 들어간 뒤에도 이 비밀번호를 써요.`:'처음 비밀번호는 원장에게 받아요.'}`};
 SHEETS.tchinv=()=>{const id=S.tchNew;if(!id||!STAFF[id]||ownAc()!==STAFF[id].ac)return '';return `<p class="t1">${esc(STAFF[id].name)} 초대 문구</p><p class="sub">문자·메신저로 보내요. 반 만들기에서 담당으로 고를 수 있어요.</p><div class="card u-mt10"><p id="tchinv">${esc(tchInvText(id))}</p></div><button class="btn pri full" data-act="tchInvCopy" data-t="${id}">초대 문구 복사</button>`};
 ACT.tchInvCopy=d=>{need(STAFF[d.t]&&ownAc()===STAFF[d.t].ac);try{navigator.clipboard.writeText(tchInvText(d.t)).catch(()=>{})}catch(_){}S.sheet='tchinv';S.toast='초대 문구를 복사했어요'};
 ACT.tchInvOpen=d=>{need(STAFF[d.t]&&ownAc()===STAFF[d.t].ac);S.tchNew=d.t;S.sheet='tchinv'};
@@ -1918,7 +2123,7 @@ function kidApp(){sesSync();const k=S.who.id,kd=KIDS[k],es=kidEnr(k),tabs=[['hom
 
 
 /* C6-B2 [UI] R2-4 아이 '챙길 것': 깃발·막대 겹침 없이 과목 점+글자 한 줄 */
-function kidNotes(es){const L=noteList(es);if(!L.length)return '';return `<div class="sec"><h3>챙길 것</h3></div><div class="card list">${L.map(n=>`<div class="krow"><span class="subj"><i style="background:${colOf(n.s)}"></i>${dWord(n.f)} ${esc(acOf(n.s).label)}</span><p class="t1 ktx">${esc(n.note)}</p>${n.cancel?'<p class="sub">이날 휴강 · 다음 수업 때 챙겨요</p>':''}</div>`).join('')}</div>`}
+function kidNotes(es){const L=noteList(es);if(!L.length)return '';return `<div class="sec"><h3>챙길 것</h3></div><div class="card list">${L.map(n=>`<div class="krow"><span class="subj"><i style="background:${colOf(n.s)}"></i>${dWord(n.f)} ${esc(acOf(n.s).label)}</span><p class="t1 ktx">${txF(n.note)}</p>${n.cancel?'<p class="sub">이날 휴강 · 다음 수업 때 챙겨요</p>':''}</div>`).join('')}</div>`}
 ACT.wkMove=d=>{const n=+d.n;S.day=n?addD(S.day||TODAY,n):TODAY};
 /* 오늘 휴강 항목(dayItems는 휴강 제외) → 아이 회색 타일·보호자 한 줄 */
 /* cancelsOn: 40_state.js 한 곳(공통 조회) */
@@ -2007,7 +2212,7 @@ function parentDash(k,es,one){const fam=one?[k]:GUARD.p1.kids,F=dayItems(fam,TOD
  h+=`<h3 class="lbl" id="dDay">오늘</h3>`+todayRows(k,it,ov,next)+mkDone([k])+`<button class="more2" data-act="goCal">${one?'이번 주 일정':'가족 일정'} 보기${ic('chev',14)}</button>`;
  /* 이번 주 숙제: 상태가 모두 같으면 제목 줄에 한 번 */
  const acK=({x,s})=>(COMP[x.id+'|'+s]||{}).ac||'',same=wk.length>1&&wk.every(r=>acK(r)===acK(wk[0])),AL={'':'모두 선생님 확인 전',checked:'모두 선생님 확인',partial:'모두 일부 했어요',missing:'모두 선생님이 다음에 확인',absent:'모두 결석'};
- const row=({x,s})=>{const c=COMP[x.id+'|'+s]||{},kc=c.child&&!c.ac?HWK[c.child]:'';/* C8-13: 선생님 확인 뒤엔 아이 체크를 같이 안 보임 */return `<div class="crow"><span class="ct"><b>${esc(typeof hwChgTxt==='function'?hwChgTxt(x):x.hw)}</b><span>${esc(acOf(s).label)} · ${esc(dueTxt(x,s))}</span></span><span class="cv">${same?'':hwAc(c)}${kc?`<span class="kc">아이: ${esc(kc)}</span>`:''}</span></div>`};
+ const row=({x,s})=>{const c=COMP[x.id+'|'+s]||{},kc=c.child&&!c.ac?HWK[c.child]:'';/* C8-13: 선생님 확인 뒤엔 아이 체크를 같이 안 보임 */return `<div class="crow"><span class="ct"><b>${tx1(typeof hwChgTxt==='function'?hwChgTxt(x):x.hw,80)}</b><span>${esc(acOf(s).label)} · ${esc(dueTxt(x,s))}</span></span><span class="cv">${same?'':hwAc(c)}${kc?`<span class="kc">아이: ${esc(kc)}</span>`:''}</span></div>`};
  if(wk.length||later.length)h+=`<h3 class="lbl" id="dHw">이번 주 숙제${same?`<span>${AL[acK(wk[0])]||''}</span>`:wk.length?`<span>${ok<wk.length?`선생님 확인 전 ${wk.length-ok}개`:'모두 선생님 확인'}</span>`:''}</h3><div class="clist">${wk.map(row).join('')||'<p class="sub">이번 주 남은 숙제가 없어요</p>'}${later.length?`<details class="fold"><summary>다음 주 이후 ${later.length}개</summary>${later.map(row).join('')}</details>`:''}</div>`;
  const rr=recentRows(es);/* R-16: 빈 섹션은 숨김 */if(rr)h+=`<h3 class="lbl" id="dRec">최근 학원 기록</h3>`+rr+`<button class="more2" data-push="feed" data-fk="${k}">알림장 전체 보기${ic('chev',14)}</button>`;h+=famBlock(k);
  return `<div class="dash pdash">${h}</div>`}
@@ -2047,7 +2252,7 @@ function noteList(sids){return [...new Set(sids.map(s=>ST[s].cls))].map(c=>[c,no
 const dWord=f=>f===TODAY?'오늘':f===addD(TODAY,1)?'내일':dow(f)+'요일';
 /* 최근 학원 기록: 준비물 → 상담 약속 → 선생님 확인 변화 → 수업 기록, 위에서 2줄만 */
 function recentRows(es){const R=[];
- noteList(es).forEach(n=>R.push(`<button class="lrow" data-push="feed"><span class="lr-t"><b>${md(n.f)}(${dow(n.f)}) ${n.mk?n.mk.s+' 보강':'수업'} 준비물</b><span>${esc(acOf(n.s).label)} · ${esc(n.note)}${n.cancel?', 휴강이라 다음 수업에':''}</span></span><span class="lr-v">${dWord(n.f)}</span>${ic('chev',16)}</button>`));
+ noteList(es).forEach(n=>R.push(`<button class="lrow" data-push="feed"><span class="lr-t"><b>${md(n.f)}(${dow(n.f)}) ${n.mk?n.mk.s+' 보강':'수업'} 준비물</b><span>${esc(acOf(n.s).label)} · ${tx1(n.note)}${n.cancel?', 휴강이라 다음 수업에':''}</span></span><span class="lr-v">${dWord(n.f)}</span>${ic('chev',16)}</button>`));
  if(typeof promiseOf==='function')es.map(s=>promiseOf(s)).filter(Boolean).forEach(o=>R.push(`<button class="lrow" data-act="goGrow"><span class="lr-t"><b>${esc(o.p.text)}</b><span>${o.done?esc(acOf(o.p.s).label)+' 상담에서 정한 연습':esc(o.parent)}</span></span>${o.done?`<span class="lr-v st-ok">${esc(o.resTxt||'해냈어요')}</span>`:''}${ic('chev',16)}</button>`));
  const o=OBS.filter(x=>es.includes(x.s)&&!x.cp&&x.on>=sinceOf(x.s)).sort((a,b)=>b.on.localeCompare(a.on))[0];
  if(o)R.push(`<button class="lrow" data-act="goGrow"><span class="lr-t"><b>${esc(o.text)}</b><span>${esc(acOf(o.s).label)} 선생님이 확인한 변화</span></span><span class="lr-v">${md(o.on)}</span>${ic('chev',16)}</button>`);
@@ -2100,7 +2305,7 @@ function kidHwBlock(hw,A=[]){const nA=A.length,n=hw.length,cv=(x,s)=>(COMP[x.id+
 /* 숙제 카드 1장(체크 목록·지난 숙제 공통) */
 function kidHwCard(x,s,first1){const U=S.kUndo,key=x.id+'|'+s,c=COMP[key]||{},v=c.child,last=U&&U.k===key&&U.v===v&&v;
   return `<div class="card khw${v==='done'?' kok':v?' kpt':''}${last?' kpop':''}"><div class="khw-h"><span class="subj"><i style="background:${colOf(s)}"></i>${esc(acOf(s).label)}</span><span class="khw-d">${esc(dueTxt(x,s))}</span>${c.ac?hwAc(c):''}</div>
-  <p class="khw-t">${v==='done'?`<span class="kchk" aria-hidden="true">${ic('check',16)}</span>`:''}${esc(typeof hwChgTxt==='function'?hwChgTxt(x):x.hw)}</p>${x.prevHw?'<p class="sub">숙제가 바뀌었어요</p>':''}
+  <p class="khw-t">${v==='done'?`<span class="kchk" aria-hidden="true">${ic('check',16)}</span>`:''}${txF(typeof hwChgTxt==='function'?hwChgTxt(x):x.hw)}</p>${x.prevHw?'<p class="sub">숙제가 바뀌었어요</p>':''}
   ${last?`<div class="kfb" role="status"><b>${KFB[v]}</b><button class="kundo" data-act="kUndo">되돌리기</button></div>`:''}<div class="big3"><button class="kmain${first1?'':' k2'}" data-chk="${x.id}|${s}|done" aria-pressed="${v==='done'}">${v==='done'?ic('check',18)+' ':''}다 했어요</button><div class="ksub">${[['partial','조금 했어요'],['not_done','아직이에요']].map(([w,t])=>`<button data-chk="${x.id}|${s}|${w}" aria-pressed="${v===w}">${t}</button>`).join('')}</div></div></div>`}/* C8-38: 주 버튼 1개(56) + 작은 보조 2개 */
 /* 하(v9.5): 마감이 지난 숙제(7일 안, 선생님 확인 전)는 체크 목록과 따로 '지난 숙제'로 남겨 늦게라도 체크 — 보호자 '마감 지남'과 같은 숙제(hwKidLate) */
 const kidLateBlock=L=>L.length?`<h3 class="lbl">지난 숙제도 체크할 수 있어</h3><div id="kLate">${L.map(({x,s})=>kidHwCard(x,s,false)).join('')}</div>`:'';
@@ -2152,7 +2357,7 @@ function teacherApp(){const u=S.who.id,me=STAFF[u],my=Object.keys(CLS).filter(c=
  const top=S.stack.at(-1);
  if(top)return {tabs,back:1,title:top.title,sub:top.kind==='cls'&&CLS[top.id]?clsWhen(top.id):top.kind==='stu'&&ST[top.id]?stuSub(top.id):top.sub,body:top.kind==='stu'?staffSubject(top.id):top.kind==='book'?bookPage(BOOK.find(b=>b.s+'|'+b.t===top.id)):top.kind==='cls'?classPage(top.id):''};
  const today=dow(TODAY);
- const T=[()=>teacherHome(u,my,ids),
+ const T=[()=>memoInbox()+teacherHome(u,my,ids),
  ()=>`<div class="chips"><button data-tcls="" aria-pressed="${!S.cf}">모든 반</button>${my.map(c=>`<button data-tcls="${c}" aria-pressed="${S.cf===c}">${esc(CLS[c].name)}</button>`).join('')}</div>`+studentList(ids.filter(s=>!S.cf||ST[s].cls===S.cf),'teacher'),
  ()=>(my.length>1?`<div class="segs" role="group" aria-label="반 고르기">${my.map(c=>`<button data-tcls="${c}" aria-pressed="${(my.includes(S.cf)?S.cf:my[0])===c}">${esc(CLS[c].name)}</button>`).join('')}</div>`:'')+my.filter(c=>c===(my.includes(S.cf)?S.cf:my[0])).map(c=>{const ss=ids.filter(s=>ST[s].cls===c),hs=ss.map(s=>hwSum(s,addD(TODAY,-28))),hm=sum(hs,h=>h.m),hk=sum(hs,h=>h.k),quiet=ss.filter(quietOf),on=OBS.filter(o=>ss.includes(o.s)&&dd(o.on,TODAY)<28).length,bt=clsBook(c,ss);
   /* C8-26: 숫자 타일 대신 문장, 이상치(관찰 없는 학생)만 한 줄 */
@@ -2178,7 +2383,7 @@ function classPage(c){const ss=inCls(c),last=SES.find(x=>x.cls===c&&x.on<=TODAY)
 function ownerApp(){const u=S.who.id,me=STAFF[u],a=me.ac,cls=Object.keys(CLS).filter(c=>CLS[c].ac===a),ids=Object.keys(ST).filter(s=>ST[s].ac===a&&!ST[s].left),gone=Object.keys(ST).filter(s=>ST[s].ac===a&&ST[s].left),tabs=[['home','학원'],['users','원생'],['link','연결']];
  const top=S.stack.at(-1);if(top)return {tabs,back:1,title:top.title,sub:top.kind==='cls'&&CLS[top.id]?clsWhen(top.id):top.kind==='stu'&&ST[top.id]?stuSub(top.id):top.sub,body:top.kind==='stu'?(ST[top.id].left?`<div class="card" role="status"><b>퇴원 · ${md(ST[top.id].left)}</b><p class="sub">반·교사·보호자 화면에서 빠졌어요. 아래 기록은 학원에 보관 중이에요.</p></div>`:'')+`<div class="card hl"><p class="sub">상담용 요약 · ${esc(CLS[ST[top.id].cls].name)}</p>${/* C9-15: 진도·목표는 아래 요약(lvLine·nowTxt) 한 곳, 여기는 상담 4줄만 */consultLines(top.id).slice(1).map(([k,v])=>`<p class="sub u-chfff-mt6"><b>${esc(k)}</b> · ${esc(v)}</p>`).join('')}<button class="btn full u-mt12-bghfff-cbrand" data-act="consultCopy" data-s="${top.id}">상담 문구 복사</button></div>`+staffSubject(top.id)+ownerManage(top.id):top.kind==='cls'&&CLS[top.id]?ownerClassPage(top.id):top.kind==='book'?bookPage(BOOK.find(b=>b.s+'|'+b.t===top.id)):''};
  const linked=ids.filter(s=>ST[s].link==='active').length;
- const T=[()=>ownerHome(a,cls,ids),
+ const T=[()=>tchWaitCard(a)+memoInbox()+ownerHome(a,cls,ids),
  ()=>{const f=S.cf,Q=ownerQueue(a).filter(x=>x.kind!=='st');return `${cls.length?'':'<p class="sub u-fs13">반을 먼저 만들면 원생을 추가할 수 있어요</p>'}<div class="u-dflex-g8-mb10"><button class="btn pri u-fx1" data-sheet="addst"${cls.length?'':' disabled'}>${ic('plus',16)} 원생 추가</button><button class="btn u-fx1" data-sheet="addcls">${ic('plus',16)} 반 만들기</button></div>`+(ids.length&&ids.some(s=>ST[s].link!=='none'||INV[s])?'':`<div class="card"><p class="t1 u-fs17">처음 시작하기</p><div class="list">${[['1','반 만들기',`이름·요일·시간·담당 선생님${cls.length?' · 완료 '+cls.length+'개':''}`,'addcls',cls.length],['2','원생 추가','이름·학년·반 · 명부 번호는 자동','addst',ids.length],['3','보호자 초대','반별 QR·가정통신문 만들기','bulk',0]].map(([n,t,dsc,sh,done])=>`<div class="it"><span class="step-n${done?' done':''}">${done?ic('check',18):''}</span><div class="tx"><b>${t}</b><p class="sub">${dsc}</p></div>${sh==='bulk'?(c0=>c0?`<button class="btn u-p0-12" data-act="bulkInv" data-c="${c0}">시작</button>`:'')(cls.find(c=>bulkTargets(c).length)):sh&&!(sh==='addst'&&!cls.length)?`<button class="btn u-p0-12" data-sheet="${sh}">시작</button>`:''}</div>`).join('')}</div></div>`)+(ids.length||Q.length?`<div class="chips">${[['','전체'],['active','연결'],['pending','대기'],['none','미연결']].map(([k,n])=>`<button data-of="${k}" aria-pressed="${(f||'')===k}">${n}</button>`).join('')}</div>`:'')+(f==='pending'&&Q.length?`<div class="blk">${blkH('요청 · 승인 대기',Q.length+'건')}${Q.map(x=>`<button class="lrow" data-tab="2"><span class="lr-t"><b>${esc(x.name)}${x.grade?' · 초'+x.grade:''}</b><span>${x.kind==='sreq'?esc(STAFF[x.by]?STAFF[x.by].name:'선생님')+' 원생 추가 요청':'보호자 연결 요청'}${x.cls&&CLS[x.cls]?' · '+esc(CLS[x.cls].name):''} · ${md(x.at)}</span></span><span class="lr-v st-warn">승인 대기</span>${ic('chev',16)}</button>`).join('')}</div>`:'')+studentList(ids.filter(s=>!f||ST[s].link===f).sort((x,y)=>String(ST[x].grade).localeCompare(String(ST[y].grade))),'owner')+(gone.length?`<div class="sec"><h3>퇴원 · 기록 보관</h3><span>${gone.length}명</span></div><div class="card list">${gone.map(s=>`<div class="it"><button class="rowbtn" data-stu="${s}"><div class="tx"><b>${esc(ST[s].name)}</b><p class="sub">${esc(CLS[ST[s].cls].name)} · ${md(ST[s].left)} 퇴원</p></div><span class="chev">${ic('chev',18)}</span></button></div>`).join('')}</div>`:'')},
  ()=>{if(!ids.length&&!apprN(a))return `<div class="empty1">${ic('link',40)}<p>아직 원생이 없어요. 원생을 추가하면 보호자를 초대할 수 있어요.</p><button class="btn pri" data-sheet="${cls.length?'addst':'addcls'}">${cls.length?'원생 추가':'반 만들기'}</button></div>`;
   /* C8-36: 빈 구역은 숨김 · R-15 '예외용' 없음 */
@@ -2199,7 +2404,8 @@ SHEETS.stumore=()=>{const s=S.moreS;if(!s||!ST[s])return '';const sl=slotOn(ST[s
 /* 교사·원장용 학생 상세: 보호자용 헤더 문구(교재 n권·학원 n곳)를 연결 상태·결석으로 교체 */
 const absRecent=s=>absOn(s).filter(on=>dd(on,TODAY)<28).length;
 const linkText=s=>({active:'보호자 연결됨',pending:'보호자 연결 대기'}[ST[s].link]||'보호자 미연결');
-function staffSubject(s){const tm=SES.filter(x=>x.tm&&x.tm[s]).slice(0,3);return consultList(s)+(tm.length?`<div class="blk">${blkH('선생님 메모','보호자에게 안 보여요')}${tm.map(x=>`<p class="blk-p">${md(x.on)} · ${esc(x.tm[s])}</p>`).join('')}</div>`:'')+subjectPage([s],acOf(s).label,S.who.role)+(ST[s].link!=='active'&&!ST[s].left?`<p class="sub u-mt10">앱 설치 없이 이 학원 최근 기록만 14일 동안 보여요</p><button class="btn full u-mt6" data-act="viewCopy" data-s="${s}">열람 링크 복사</button>`:'')}
+function staffSubject(s){return staffSubject0(s)+memoStaffBlock(s)}
+function staffSubject0(s){const tm=SES.filter(x=>x.tm&&x.tm[s]).slice(0,3);return consultList(s)+(tm.length?`<div class="blk">${blkH('선생님 메모','보호자에게 안 보여요')}${tm.map(x=>`<p class="blk-p">${md(x.on)} · ${esc(x.tm[s])}</p>`).join('')}</div>`:'')+subjectPage([s],acOf(s).label,S.who.role)+(ST[s].link!=='active'&&!ST[s].left?`<p class="sub u-mt10">앱 설치 없이 이 학원 최근 기록만 14일 동안 보여요</p><button class="btn full u-mt6" data-act="viewCopy" data-s="${s}">열람 링크 복사</button>`:'')}
 /* 반 현황 막대 기준 교재: 반 학생 다수가 진행 중인 교재 */
 function clsBook(c,ss){const n={};ss.forEach(s=>{const b=BOOK.find(x=>x.s===s&&x.d.length<x.u.length);if(b)n[b.t]=(n[b.t]||0)+1});return Object.keys(n).sort((x,y)=>n[y]-n[x])[0]||null}
 /* 원장 상담 한 장 요약 4줄 */
@@ -2359,11 +2565,11 @@ function recSheet(){const my=Object.keys(CLS).filter(c=>CLS[c].t===S.who.id),okc
  `<details class="fold"${D.say||D.unk?' open':''}>${fsum('edit','말로 한마디로 채우기')}<textarea id="f_say" rows="2" maxlength="200" placeholder="${esc(X.say)}">${esc(D.say||'')}</textarea><button type="button" class="btn full u-mt6" data-act="sayDraft">미리 채우기</button>${D.unk&&D.unk.length?`<p class="sub u-mt6">반영 안 됨: ${esc(D.unk.join(', '))}</p>`:''}</details>`+
  `<label for="f_prog">${bf?md(on)+' 진도':'오늘 진도'}</label><input id="f_prog" required maxlength="60" data-def="${esc(dv)}" value="${esc(D.prog!=null?D.prog:dv)}" placeholder="${esc(X.prog)}">${last?`<p class="sub u-mt6">지난번 진도 그대로예요</p><button type="button" class="frow" data-act="progInc">${ic('plus',18)}<span>다음 차시로</span></button>`:''}`+
  (np.length&&!pre?`<label>지난 수업 약속 <span class="sub u-fw400">모두 혼자로 채우고 다른 학생만 바꿔요</span></label><button type="button" class="chip u-mb6" data-act="allAlone">모두 혼자</button><div class="card u-bgapp-p4-12-m0">${np.map(([s,p])=>{const ab=abX(s),v=ab?'skip':(D.ob&&D.ob[p.id])||'';return `<div class="unit${D.ob&&D.ob[p.id]?' chg':''} u-fwwrap"><b class="u-w44">${esc(ST[s].name)}${noH(s)}</b><span class="sub u-fx1-minw120">${p.src==='consult'?'상담 약속 · ':''}${esc(p.text)}</span>${ab?'<span class="badge">결석</span>':`<span class="sg3 sm">${[['alone','혼자'],['with_help','도움'],['skip','못 봄']].map(([k,t])=>tgRadio('f_ob_'+p.id,k,t,v===k)).join('')}</span>`}</div>`}).join('')}</div>`:'')+
- (hs&&!pre?`<label>숙제 확인 <span class="sub u-fw400">${esc(hs.hw)}</span></label><button type="button" class="chip u-mb6" data-act="hcAll">모두 확인</button><div class="card u-bgapp-p4-12-m0">${ss.map(s=>{const cp=COMP[hs.id+'|'+s]||{},ab=cp.ac==='absent'||isAbs(s,hs.on)||abX(s),v=(D.hc&&D.hc[s])||(cp.ac&&cp.ac!=='absent'?cp.ac:'')||(cp.child==='done'?'checked':'');/* C9-36: 아이가 '다 했어요'면 '확인' 미리 선택(저장해야 확정) */return `<div class="unit${D.hc&&D.hc[s]?' chg':''} u-fwwrap"><b class="u-w44">${esc(ST[s].name)}${noH(s)}</b><span class="sub u-fx1-minw80">${cp.child?'아이: '+esc(CL[cp.child].replace(' 체크','')):''}</span>${ab?'<span class="badge">결석</span>':`<span class="sg3 sm">${[['checked','확인'],['partial','일부'],['missing','다음에']].map(([k,t])=>tgRadio('f_hc_'+s,k,t,v===k)).join('')}</span>`}</div>`}).join('')}</div>`:'')+
- `<details class="fold"${op('hw')}>${fsum('plus','숙제',fsumV(D.hw),'sum_hw')}<input id="f_hw" maxlength="60" value="${esc(D.hw||'')}" placeholder="${esc(X.hw)}"><label>마감</label><div class="sg3">${tgRadio('f_duek','next',`다음 수업 ${md(nx)}`,dk==='next')}${tgRadio('f_duek','fri',`이번 주 금 ${md(fr)}`,dk==='fri')}${tgRadio('f_duek','pick','직접',dk==='pick')}</div><div id="g_due"${dk==='pick'?'':' hidden'} class="u-mt6"><input type="hidden" id="f_due" value="${due}"><div class="tgs" role="radiogroup" aria-label="마감 날짜">${[...Array(10)].map((_,i)=>addD(TODAY,i+1)).map(o=>tgRadio('f_duep',o,`${md(o)}(${dow(o)})`,o===due)).join('')}</div> <span class="sub" id="f_dow">${md(due)}(${dow(due)})${due===nx?' · 다음 수업':''}</span></div></details>`+
+ (hs&&!pre?`<label>숙제 확인 <span class="sub u-fw400">${tx1(hs.hw)}</span></label><button type="button" class="chip u-mb6" data-act="hcAll">모두 확인</button><div class="card u-bgapp-p4-12-m0">${ss.map(s=>{const cp=COMP[hs.id+'|'+s]||{},ab=cp.ac==='absent'||isAbs(s,hs.on)||abX(s),v=(D.hc&&D.hc[s])||(cp.ac&&cp.ac!=='absent'?cp.ac:'')||(cp.child==='done'?'checked':'');/* C9-36: 아이가 '다 했어요'면 '확인' 미리 선택(저장해야 확정) */return `<div class="unit${D.hc&&D.hc[s]?' chg':''} u-fwwrap"><b class="u-w44">${esc(ST[s].name)}${noH(s)}</b><span class="sub u-fx1-minw80">${cp.child?'아이: '+esc(CL[cp.child].replace(' 체크','')):''}</span>${ab?'<span class="badge">결석</span>':`<span class="sg3 sm">${[['checked','확인'],['partial','일부'],['missing','다음에']].map(([k,t])=>tgRadio('f_hc_'+s,k,t,v===k)).join('')}</span>`}</div>`}).join('')}</div>`:'')+
+ `<details class="fold"${op('hw')}>${fsum('plus','숙제',fsumV(D.hw),'sum_hw')}<textarea id="f_hw" rows="2" maxlength="200" placeholder="${esc(X.hw)}">${esc(D.hw||'')}</textarea><label>마감</label><div class="sg3">${tgRadio('f_duek','next',`다음 수업 ${md(nx)}`,dk==='next')}${tgRadio('f_duek','fri',`이번 주 금 ${md(fr)}`,dk==='fri')}${tgRadio('f_duek','pick','직접',dk==='pick')}</div><div id="g_due"${dk==='pick'?'':' hidden'} class="u-mt6"><input type="hidden" id="f_due" value="${due}"><div class="tgs" role="radiogroup" aria-label="마감 날짜">${[...Array(10)].map((_,i)=>addD(TODAY,i+1)).map(o=>tgRadio('f_duep',o,`${md(o)}(${dow(o)})`,o===due)).join('')}</div> <span class="sub" id="f_dow">${md(due)}(${dow(due)})${due===nx?' · 다음 수업':''}</span></div></details>`+
  `<details class="fold"${D.next||D.np&&D.np.t?' open':''}>${fsum('plus','다음 연습',fsumV(D.next||D.np&&D.np.t),'sum_np')}<label for="f_next">반 공통</label><input id="f_next" maxlength="60" value="${esc(D.next||'')}" placeholder="${esc(X.next)}"><label>개인 다음 연습 <span class="sub u-fw400">고른 학생은 반 공통 대신 이 문장</span></label><div class="tgs" role="radiogroup" aria-label="개인 다음 연습 학생">${stu.filter(s=>!abX(s)).map(s=>tgRadio('f_nps',s,ST[s].name+nameTag(s),D.np&&D.np.s===s)).join('')}</div><label for="f_npt" id="l_npt">${D.np&&D.np.s&&ST[D.np.s]?esc(ST[D.np.s].name)+' 다음 연습':'고른 학생의 다음 연습'}</label><input id="f_npt" maxlength="60" value="${esc(D.np&&D.np.t||'')}" placeholder="${esc(X.next)}"></details>`+
  `<details class="fold"${D.ue||exOn(D)||D.exErr?' open':''}>${fsum('plus',tk?'심사 결과':'단원 끝, 시험 점수')}${tk?'':`<div class="tgs">${tgChip('f_ue','1','오늘 단원 끝',!!D.ue)}</div><label for="f_exn">시험 이름</label><input id="f_exn" maxlength="16" value="${esc((D.exam||{}).n||'')}" placeholder="예: 단원평가">`}<label>${tk?'심사 결과':'점수'} <span class="sub u-fw400">본 학생만 적어요</span></label>${stu.filter(s=>!abX(s)).map(s=>`<div class="unit u-fwwrap"><label class="u-w44" for="f_ex_${s}">${esc(ST[s].name)}${noH(s)}</label><input id="f_ex_${s}" data-exs="${s}" class="u-fx1-minw80" ${tk?'maxlength="20"':'inputmode="numeric" maxlength="3"'} value="${esc(((D.exam||{}).v||{})[s]||'')}" placeholder="${tk?esc(X.ex):'점수'}"${D.exErr&&D.exErr.s===s?` aria-invalid="true" aria-describedby="e_ex_${s}"`:''}>${D.exErr&&D.exErr.s===s?`<p class="ferr" id="e_ex_${s}" role="alert">${esc(D.exErr.t)}</p>`:''}</div>`).join('')}</details>`+
- `<details class="fold"${op('note')}>${fsum('plus','준비물, 공지')}<input id="f_note" maxlength="60" value="${esc(D.note!=null?D.note:tn?tn.note:'')}" placeholder="${esc(X.note)}">${tn&&D.note==null?`<p class="sub u-m4-0-0">오늘 앞 기록의 준비물을 그대로 이어요</p>`:''}</details>`+
+ `<details class="fold"${op('note')}>${fsum('plus','준비물, 공지')}<textarea id="f_note" rows="2" maxlength="200" placeholder="${esc(X.note)}">${esc(D.note!=null?D.note:tn?tn.note:'')}</textarea>${tn&&D.note==null?`<p class="sub u-m4-0-0">오늘 앞 기록의 준비물을 그대로 이어요</p>`:''}</details>`+
  `<details class="fold"${D.tm&&D.tm.t?' open':''}>${fsum('plus','학생 메모','선생님과 원장님만 봐요')}<div class="tgs" role="radiogroup" aria-label="메모할 학생">${stu.map(s=>tgRadio('f_tms',s,ST[s].name+nameTag(s),D.tm&&D.tm.s===s)).join('')}</div><input id="f_tmt" maxlength="60" value="${esc(D.tm&&D.tm.t||'')}" placeholder="${esc(X.memo)}" class="u-mt6"></details>`+
  `<div class="recfoot"><p class="sub" id="recSum" aria-live="polite">${recSumText()}</p><button class="btn pri full">저장</button></div></form>`}
 /* 기록 시트 하단 요약 — 남은 수는 보이는 약속 행 수와 같게(C8-12), 숙제 확인은 따로 */
@@ -2372,7 +2578,7 @@ function recSumText(){const q=sel=>[...document.querySelectorAll(sel)];if(!docum
  const L=[obN-ob?`약속 ${obN-ob}명 남음`:'',hcN-hc?`숙제 확인 안 고른 학생 ${hcN-hc}명`:''].filter(Boolean);return L.length?L.join(', '):obN+hcN?'모두 골랐어요 · '+go:go}
 /* C8-13·19: 결석 학생은 모두 확인에서 빠짐 */
 ACT.hcAll=()=>{const c=$('f_cls').value;need(!recPre(c),'숙제 확인은 수업이 시작된 뒤에 해요');const D=recGrab(),hs=recHwSes(c);if(hs)recStu(c).forEach(s=>{const cp=COMP[hs.id+'|'+s]||{};if(!cp.pre&&hs.on>=(ST[s].since||'0000')&&cp.ac!=='absent'&&!isAbs(s,hs.on)&&!isAbs(s,TODAY)&&D.ex[s]!=='abs')D.hc[s]='checked'});D.hcBulk=1;S.recDraft=D;S.recDraftC=c;S.toast='모두 확인으로 채웠어요'};
-function recGrab(){const g=id=>$(id)?$(id).value:'',r=n=>(document.querySelector(`#rec [name=${n}]:checked`)||{}).value||'',D={prog:g('f_prog'),hw:g('f_hw'),next:g('f_next'),note:g('f_note'),say:g('f_say'),due:g('f_due'),duek:r('f_duek')||'next',ob:{},hc:{}};
+function recGrab(){const g=id=>$(id)?$(id).value:'',r=n=>(document.querySelector(`#rec [name=${n}]:checked`)||{}).value||'',D={prog:g('f_prog'),hw:cleanTxt(g('f_hw')),next:g('f_next'),note:cleanTxt(g('f_note')),say:g('f_say'),due:g('f_due'),duek:r('f_duek')||'next',ob:{},hc:{}};
  document.querySelectorAll('#rec input[type=radio][name^=f_ob_]:checked').forEach(e=>D.ob[e.name.slice(5)]=e.value);document.querySelectorAll('#rec input[type=radio][name^=f_hc_]:checked').forEach(e=>D.hc[e.name.slice(5)]=e.value);const o=S.recDraft||{};D.ex={...(o.ex||{})};D.all=o.all||0;D.unk=o.unk||null;D.hcBulk=o.hcBulk||0;
  D.tm={s:r('f_tms'),t:g('f_tmt').trim()};D.np={s:r('f_nps'),t:g('f_npt').trim()};D.exam={n:g('f_exn').trim(),v:{}};document.querySelectorAll('#rec [data-exs]').forEach(e=>{const v=e.value.trim();if(v)D.exam.v[e.dataset.exs]=v});D.ue=!!document.querySelector('#rec [name=f_ue]:checked');return D}
 ACT.progInc=()=>{const D=recGrab();D.prog=progNextFree($('f_cls').value,D.prog)||D.prog;S.recDraft=D;S.recDraftC=$('f_cls').value};
@@ -2397,7 +2603,7 @@ const clsWhen=(c,d=TODAY)=>{const o=slotOn(c,d);return CLS[c].when+(o&&o.cancel?
 /* C8-12: 상담이 오늘 수업 시작 전에 끝났으면 오늘 수업(출석)에서도 확인 */
 const promiseDue=p=>{if(p.src!=='consult')return true;const o=promiseOf(p.s,p);if(!o||o.done||isAbs(p.s,TODAY))return false;if(o.on===TODAY)return true;const cs=CONS.find(x=>x.id===p.cid),t=cs&&cs.status==='done'&&cs.slots[cs.fix],sl=recSlot(p.cls);return !!(t&&sl&&t<TODAY+' '+sl.s&&(!sl.only||sl.only.includes(p.s)))};
 function obsConfirm(p,res){need(p&&p.status==='open'&&can(S.who,'record',p.s));need(promiseDue(p),'상담 약속은 확인 예정 수업에서 기록해요');const prev=OBS.filter(o=>o.s===p.s&&o.skill===p.skill).at(-1)||{task:'수업 과제',diff:'기본'};
- OBS.push({s:p.s,skill:p.skill,on:TODAY,res,task:prev.task,diff:prev.diff,help:res==='alone'?'없음':(p.help||'도움'),text:p.text.replace(/ 한 번 더 해보기$/,'')+(res==='alone'?', 혼자 해냄':', 도움받아 해냄'),cp:p.src==='consult'?p.id:undefined});p.status='confirmed';p.res=res;p.doneOn=TODAY}
+ OBS.push({id:nid(),s:p.s,skill:p.skill,on:TODAY,res,task:prev.task,diff:prev.diff,help:res==='alone'?'없음':(p.help||'도움'),text:p.text.replace(/ 한 번 더 해보기$/,'')+(res==='alone'?', 혼자 해냄':', 도움받아 해냄'),cp:p.src==='consult'?p.id:undefined});p.status='confirmed';p.res=res;p.doneOn=TODAY}
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='f_duek'&&$('f_due')){const c=$('f_cls').value,nx=clsNextReal(c,TODAY)||addD(TODAY,7),v=t.value==='fri'?friOf(TODAY):t.value==='next'?nx:$('f_due').value;$('f_due').value=v;$('g_due').hidden=t.value!=='pick';$('f_dow').textContent=`${md(v)}(${dow(v)})`+(v===nx?' · 다음 수업':'')}});
 
 /* ===== C4-B1 [SYS] ===== */
@@ -2418,7 +2624,7 @@ FORMS.mvcls=()=>{const s=S.mvS;need(s&&can(S.who,'leave',s));const st=ST[s],nc=$
 const mvHint=(s,nc)=>!nc||!CLS[nc]||!ST[s]?'':CLS[nc].t===CLS[ST[s].cls].t?`담당 선생님(${TN(nc)})이 같아서 선생님 화면은 그대로 이어져요.`:`이전 반 ${TN(ST[s].cls)}은 오늘부터 ${ST[s].name} 기록을 볼 수 없어요.`;
 document.addEventListener('change',e=>{if(e.target.id==='f_mvc'&&$('mv_hint')&&S.mvS)$('mv_hint').textContent=mvHint(S.mvS,e.target.value)});
 ACT.tchgAsk=d=>{need(S.who.role==='owner'&&CLS[d.c]&&STAFF[S.who.id].ac===CLS[d.c].ac);S.tcC=d.c;S.sheet='tchg'};
-SHEETS.tchg=()=>{const c=S.tcC;if(!c||!CLS[c]||S.who.role!=='owner'||STAFF[S.who.id].ac!==CLS[c].ac)return '';const L=Object.keys(STAFF).filter(k=>STAFF[k].ac===CLS[c].ac&&k!==CLS[c].t);
+SHEETS.tchg=()=>{const c=S.tcC;if(!c||!CLS[c]||S.who.role!=='owner'||STAFF[S.who.id].ac!==CLS[c].ac)return '';const L=Object.keys(STAFF).filter(k=>STAFF[k].ac===CLS[c].ac&&k!==CLS[c].t&&!STAFF[k].wait);
  return `<p class="t1">${esc(CLS[c].name)} 담당 바꾸기</p><p class="sub">지금 ${esc(TN(c))} · 오늘부터 새 선생님이 기록하고 상담해요. 이전 선생님은 이 반 학생을 더 볼 수 없어요. 지난 기록은 그대로예요.</p><form id="tchg"><label for="f_tn">새 담당</label><select id="f_tch" required><option value="">선생님 고르기</option>${L.map(k=>`<option value="${k}">${esc(STAFF[k].name)}${STAFF[k].role==='owner'?' (원장 직접)':''}</option>`).join('')}</select><div class="bt2 u-mt14"><button type="button" class="btn" data-close="1">그대로 두기</button><button class="btn pri">바꾸기</button></div></form>`};
 FORMS.tchg=()=>{const c=S.tcC;need(c&&CLS[c]&&S.who.role==='owner'&&STAFF[S.who.id].ac===CLS[c].ac);const t=$("f_tch").value;need(t&&STAFF[t]&&STAFF[t].ac===CLS[c].ac&&t!==CLS[c].t,'새 담당 선생님을 골라 주세요');
  const C=CLS[c],from=C.tFrom||'0000';if(from<TODAY)(C.tHist=C.tHist||[]).push({t:C.t,from,to:addD(TODAY,-1)});
@@ -2479,12 +2685,12 @@ ACT.hwChgOpen=d=>{const x=SES.find(y=>y.id===d.id);need(x&&x.hw&&S.who.role==='t
 /* 중대2: 시트를 연 뒤 다른 기기가 같은 숙제를 먼저 바꾸거나 취소했으면 덮어쓰지 않고 지금 값을 알려 줌(거짓 성공 0) */
 const hwStale=x=>{const b=S.hwBase;if(!b||b.id!==x.id||(x.hq||0)===b.hq)return;S.hwBase={id:x.id,hq:x.hq||0};S.hwDelAsk=null;throw new Error(x.hw?`다른 기기에서 먼저 바꿨어요 · 지금 숙제는 ${x.hw}예요. 다시 확인해 주세요`:'다른 기기에서 먼저 숙제를 취소했어요')};
 SHEETS.hwchg=()=>{const x=SES.find(y=>y.id===S.hwId);if(!x)return '';
- /* 중-E: 숙제 취소는 되돌리기 어려운 행동 → 확인 한 번 더(보호자 알림이 감) */if(S.hwDelAsk===x.id&&x.hw)return `<p class="t1">${esc(x.hw)} 숙제를 취소할까요?</p><p class="sub">아이·보호자 숙제 목록에서 바로 빠지고, 보호자에게 '숙제 취소' 알림이 가요. 아이가 한 체크도 함께 사라져요.</p><div class="cfm"><button class="btn" data-act="hwDelNo">그대로 두기</button><button class="btn pri" data-act="hwDel" data-id="${x.id}" data-ok="1">숙제 취소</button></div>`;
- if(!x.hw)return '<p class="t1">이미 취소된 숙제예요</p><button class="btn full" data-close="1">닫기</button>';return `<p class="t1">숙제 바꾸기 · ${esc(CLS[x.cls].name)}</p><p class="sub">지금 ${esc(x.hw)} (${md(hwDue(x))}까지) · 바꾸면 아이 체크·학원 확인을 새로 받아요</p><form id="hwchg"><label for="f_hwn">새 숙제</label><input id="f_hwn" required maxlength="40" placeholder="예: 익힘책 26쪽"><label for="f_due">새 마감 (기본 다음 수업)</label>${dueField(x.cls)}<button class="btn pri full u-mt16">숙제 바꾸기</button></form><button class="tlink u-dblock-m8-auto-0" data-act="hwDel" data-id="${x.id}">숙제 취소</button>`};
+ /* 중-E: 숙제 취소는 되돌리기 어려운 행동 → 확인 한 번 더(보호자 알림이 감) */if(S.hwDelAsk===x.id&&x.hw)return `<p class="t1">${tx1(x.hw)} 숙제를 취소할까요?</p><p class="sub">아이·보호자 숙제 목록에서 바로 빠지고, 보호자에게 '숙제 취소' 알림이 가요. 아이가 한 체크도 함께 사라져요.</p><div class="cfm"><button class="btn" data-act="hwDelNo">그대로 두기</button><button class="btn pri" data-act="hwDel" data-id="${x.id}" data-ok="1">숙제 취소</button></div>`;
+ if(!x.hw)return '<p class="t1">이미 취소된 숙제예요</p><button class="btn full" data-close="1">닫기</button>';return `<p class="t1">숙제 바꾸기 · ${esc(CLS[x.cls].name)}</p><p class="sub">지금 ${txF(x.hw)} (${md(hwDue(x))}까지) · 바꾸면 아이 체크·학원 확인을 새로 받아요</p><form id="hwchg"><label for="f_hwn">새 숙제</label><textarea id="f_hwn" required rows="3" maxlength="200" placeholder="예: 익힘책 26쪽"></textarea><label for="f_due">새 마감 (기본 다음 수업)</label>${dueField(x.cls)}<button class="btn pri full u-mt16">숙제 바꾸기</button></form><button class="tlink u-dblock-m8-auto-0" data-act="hwDel" data-id="${x.id}">숙제 취소</button>`};
 /* 숙제 삭제(취소): 숙제 목록·마감·알림에서 빠지고 보호자·아이에게 '숙제 취소' 1건 (GUIDE9 6절 숙제 정정·삭제) */
 ACT.hwDelNo=()=>{S.hwDelAsk=null};
 ACT.hwDel=d=>{const x=SES.find(y=>y.id===d.id);need(x&&S.who.role==='teacher'&&teachesCls(S.who.id,x.cls));hwStale(x);need(x.hw,'이미 취소된 숙제예요');need(!hwLate(x),'마감이 지난 숙제는 그대로 남겨요');if(!d.ok){S.hwDelAsk=x.id;return}S.hwDelAsk=null;x.prevDue=hwDue(x);x.prevHw=x.hw;x.hw=null;x.hwDel=TODAY;x.hwAt=TODAY;x.hq=seq++;x.hwBy=S.who.id;x.rev=(x.rev||1)+1;S.hwId=null;S.sheet=null;S.toast=`${x.prevHw} 숙제를 취소했어요`};
-FORMS.hwchg=()=>{const x=SES.find(y=>y.id===S.hwId);need(x&&S.who.role==='teacher'&&teachesCls(S.who.id,x.cls));hwStale(x);const v=$('f_hwn').value.trim();if(!v)throw new Error('새 숙제를 적어 주세요');if(v===x.hw)throw new Error('지금 숙제와 같아요');const nd=($('f_due')||{}).value||nextCls(x.cls,TODAY)||addD(TODAY,7);if(nd<TODAY)throw new Error('마감은 오늘 이후로 골라 주세요');
+FORMS.hwchg=()=>{const x=SES.find(y=>y.id===S.hwId);need(x&&S.who.role==='teacher'&&teachesCls(S.who.id,x.cls));hwStale(x);const v=cleanTxt($('f_hwn').value);if(!v)throw new Error('새 숙제를 적어 주세요');if(v===x.hw)throw new Error('지금 숙제와 같아요');const nd=($('f_due')||{}).value||nextCls(x.cls,TODAY)||addD(TODAY,7);if(nd<TODAY)throw new Error('마감은 오늘 이후로 골라 주세요');
  hwApply(x,v,nd);S.hwId=null;S.hwBase=null;S.toast='숙제를 바꿨어요'};
 /* 원장: 자기 학원 변경 이력(일정 변경·취소·보강·숙제 교체) — 최근 8건 */
 function chgHist(a){const who=u=>STAFF[u]?STAFF[u].name.replace(/ 선생님$/,''):u==='parent'?'보호자':'';
@@ -2492,7 +2698,7 @@ function chgHist(a){const who=u=>STAFF[u]?STAFF[u].name.replace(/ 선생님$/,''
  const L=[...SCHG.filter(x=>CLS[x.cls]&&CLS[x.cls].ac===a).flatMap(x=>{const nm=x.kind==='extra'?(x.mk?(x.status==='pick'?'보강 후보':`${x.s} 보강`)+' '+x.sids.filter(s=>ST[s]).map(s=>ST[s].name).join(','):`보강 ${x.s}~${x.e}`):x.kind==='move'?`시간 변경 → ${x.s}`:'휴강',q=+String(x.id).replace(/\D/g,'')||0,
    r=[{at:x.at,q,b:`${CLS[x.cls].name} ${x.on?md(x.on)+' ':''}${nm}`,w:who(x.by)+(x.mk?x.pby==='parent'?' · 보호자 선택':x.status==='pick'?(x.alt?' · 보호자가 다른 시간 요청':' · 보호자가 고르는 중'):'':'')}];
    if(x.void)r.push({at:x.void,q:x.vq||q+.5,b:`${CLS[x.cls].name} ${x.on?md(x.on)+' ':''}${nm} 취소`,w:who(x.vby)+' · '+(x.vwhy==='leave'?'퇴원 정리':x.vwhy==='move'?'반 이동 정리':x.vwhy==='redo'?'새 후보로 바꿈':x.seen?'읽은 가족에게 원래 시간 재안내':'원래 시간으로')});return r}),
-  ...SES.filter(x=>x.prevHw&&CLS[x.cls].ac===a).map(x=>({at:x.hwAt,q:x.hq||0,b:`${CLS[x.cls].name} 숙제 ${x.hwDel?x.prevHw+' 취소':x.prevHw+' → '+x.hw}`,w:who(x.hwBy)+' · 확인 새로 받는 중'}))].sort((x,y)=>y.at.localeCompare(x.at)||y.q-x.q).slice(0,8);
+  ...SES.filter(x=>x.prevHw&&CLS[x.cls].ac===a).map(x=>({at:x.hwAt,q:x.hq||0,b:`${CLS[x.cls].name} 숙제 ${x.hwDel?sum1(x.prevHw)+' 취소':sum1(x.prevHw)+' → '+sum1(x.hw)}`,w:who(x.hwBy)+' · 확인 새로 받는 중'}))].sort((x,y)=>y.at.localeCompare(x.at)||y.q-x.q).slice(0,8);
  if(!L.length)return '';return `<div class="blk" id="chghist">`+blkH('변경 이력',L.length+'건')+L.map(x=>`<div class="lrow ro"><span class="lr-k">${md(x.at)}</span><span class="lr-t"><b>${esc(x.b)}</b><span>${esc(x.w)}</span></span></div>`).join('')+`</div>`}
 
 /* ===== C6-B1 [SYS] R1-1 교사·원장 한눈 홈 (공용 클래스 .dash .sumrow .sum .blk .blk-h .lrow .st-*) ===== */
@@ -2566,7 +2772,7 @@ function ownerHome(a,cls,ids){const pend=ownerQueue(a).map(x=>x.key),linked=ids.
 function ownerToday(a){const my=Object.keys(CLS).filter(c=>CLS[c].ac===a&&CLS[c].t===S.who.id);if(!my.length)return '';const tod=my.filter(todayShown);
  return reviewCard(my)+(tod.length?lblH('내가 맡은 오늘 수업')+tod.map(c=>{const o=recSlot(c)||slotOn(c,TODAY),done=SES.some(x=>x.cls===c&&x.on===TODAY);return `<button class="lrow" data-cls="${c}"><span class="lr-k">${o.s}</span><span class="lr-t"><b>${esc(CLS[c].name)}</b><span>~${o.e} · ${inCls(c).length}명</span></span><span class="lr-v">${o.cancel?'휴강':done?'기록 완료':''}</span>${ic('chev',16)}</button>`}).join(''):'')}
 /* C8-71: 선생님·담당 반 목록 */
-function staffList(a,cls){const L=Object.keys(STAFF).filter(k=>STAFF[k].ac===a&&STAFF[k].role!=='owner');if(!L.length)return '';
+function staffList(a,cls){const L=Object.keys(STAFF).filter(k=>STAFF[k].ac===a&&STAFF[k].role!=='owner'&&!STAFF[k].wait);if(!L.length)return '';
  return lblH('선생님',L.length+'명')+L.map(k=>{const cs=cls.filter(c=>CLS[c].t===k);return `<div class="lrow ro"><span class="lr-t"><b>${esc(STAFF[k].name)}</b><span>${cs.length?esc(cs.map(c=>CLS[c].name).join(', ')):'맡은 반 없음'}</span></span></div>`}).join('')}
 /* 원장 반 상세: 일정 변경 · 아직 안 쓴 수업(알리기) · 열람 · 숙제 응답 · 원생 (직접 맡은 반이면 기록 카드도) */
 function ownerClassPage(c){const g=clsGap(c),rm=REM.find(x=>x.cls===c&&!x.done),ss=inCls(c),mine=CLS[c].t===S.who.id;
@@ -2694,32 +2900,88 @@ ACT.vlBulk=d=>{const c=d.c;need(CLS[c]&&(teachesCls(S.who.id,c)||S.who.role==='o
 SHEETS.vlbulk=()=>{const x=S.vlR;if(!x||!CLS[x.c])return '';return `<p class="t1">열람 링크 · ${esc(CLS[x.c].name)}</p><p class="sub">단톡 말고 1:1로 보내요 · 링크마다 그 아이 기록만 보여요${x.R[0]&&x.R[0].until?` · ${md(x.R[0].until)}까지`:''}</p><div class="clist">${x.R.map(r=>`<div class="lrow ro"><span class="lr-t"><b>${esc(ST[r.s].name)} 보호자</b><span class="url">${esc(r.url)}</span></span><button class="more2" data-act="vlCopy1" data-s="${r.s}">복사</button></div>`).join('')}</div><button class="btn full u-mt12" data-close="1">닫기</button>`};
 /* C9-06: 보호자별 복사만(묶음 복사 없음 — 단톡에 붙이면 다른 아이 기록이 보임) */
 ACT.vlCopy1=d=>{const x=S.vlR;need(x);const r=x.R.find(y=>y.s===d.s);need(r);try{navigator.clipboard.writeText(`${ST[r.s].name} 보호자님 ${r.url}`).catch(()=>{})}catch(_){}S.sheet='vlbulk';S.toast=`${ST[r.s].name} 보호자 링크를 복사했어요`};
+/* ===== v10 메모 화면(선생님 → 보호자 아이별 메모 · 보호자 → 학원 메모). 권한·목록은 12_model memoSee 한 곳 ===== */
+const memoRow=(m,kind)=>`<div class="memo" data-memo="${esc(m.id)}"><p class="sub">${md(m.on)} · ${kind==='t'?esc(memoWho(m)):esc(KIDS[m.k]?KIDS[m.k].name+' 보호자':'보호자')}${kind==='g'?` · <b class="${m.ok?'st-ok':'st-warn'}">${m.ok?'확인됨':'확인 전'}</b>`:''}</p><p class="memo-b">${txF(m.body)}</p>${kind==='g'&&!m.ok&&S.who&&S.who.role!=='parent'?`<button class="btn u-p0-12" data-act="gnoteOk" data-id="${esc(m.id)}">확인했어요</button>`:''}</div>`;
+/* 교사·원장 원생 상세: 보호자에게 보낸 메모 + 보호자가 보낸 메모 */
+function memoStaffBlock(s){const w=S.who;if(!w||!ST[s])return '';const T=tnotesOf(w,s),G=gnotesOf(w,s);
+ return `<div class="blk" id="memos">${blkH('보호자와 주고받은 메모','이 학원 선생님·원장님과 보호자만 봐요')}${G.map(m=>memoRow(m,'g')).join('')}${T.map(m=>memoRow(m,'t')).join('')||(G.length?'':'<p class="sub">아직 메모가 없어요</p>')}${!ST[s].left&&ST[s].kid&&ST[s].link==='active'?`<button class="btn full u-mt8" data-act="tnoteOpen" data-s="${esc(s)}">${ic('edit',16)} 보호자에게 메모 남기기</button>`:'<p class="sub">앱으로 연결된 보호자가 있어야 메모를 보낼 수 있어요</p>'}</div>`}
+/* 교사·원장 홈: 확인 전 보호자 메모 */
+function memoInbox(){const L=gnotesIn(S.who);if(!L.length)return '';return `<div class="card" id="gnotesIn"><p class="t1 u-fs17">보호자 메모 ${L.length}개</p>${L.slice(0,5).map(m=>`<div class="memo"><p class="sub">${md(m.on)} · ${esc(ST[m.s].name)} · ${esc(CLS[ST[m.s].cls]?CLS[ST[m.s].cls].name:'')}</p><p class="memo-b">${txF(m.body)}</p><button class="btn u-p0-12" data-act="gnoteOk" data-id="${esc(m.id)}">확인했어요</button></div>`).join('')}</div>`}
+/* 보호자 과목 '상담' 구역: 그 학원 선생님 메모 + 학원에 보낸 메모 */
+function memoParentBlock(s){const w=S.who;if(!w||w.role!=='parent'||!ST[s])return '';const T=tnotesOf(w,s),G=gnotesOf(w,s);
+ return `<div class="blk memo-p" data-memos="${esc(s)}">${blkH(`${esc(acOf(s).name)} 메모`,'선생님·원장님과 보호자만 봐요')}${T.map(m=>memoRow(m,'t')).join('')}${G.length?`<p class="sub u-mt8"><b>학원에 보낸 메모</b></p>${G.map(m=>memoRow(m,'g')).join('')}`:''}${!T.length&&!G.length?'<p class="sub">결석 이유나 부탁할 일을 학원에 남길 수 있어요</p>':''}<button class="btn full u-mt8" data-act="gnoteOpen" data-s="${esc(s)}">${ic('edit',16)} 학원에 메모 보내기</button></div>`}
+const memoSheet=(id,t,sub,ph)=>`<p class="t1">${esc(t)}</p><p class="sub">${esc(sub)}</p><form id="${id}"><label for="f_${id}" class="vh">메모</label><textarea id="f_${id}" rows="4" maxlength="${TXT_MAX}" required placeholder="${esc(ph)}"></textarea><p class="sub u-mt6"><span data-cnt="f_${id}">0</span>/${TXT_MAX}자 · 줄을 바꿔 적어도 돼요</p><button class="btn pri full u-mt12">보내기</button></form>`;
+SHEETS.tnote=()=>{const s=S.mS;if(!s||!ST[s]||!S.who||!can(S.who,'view',s))return '';return memoSheet('tnote',`${ST[s].name} 보호자에게 메모`,'보호자만 봐요 · 아이 화면에는 안 보여요','예: 오늘 발표를 끝까지 해냈어요')};
+SHEETS.gnote=()=>{const s=S.mS;if(!s||!ST[s]||!S.who||S.who.role!=='parent')return '';return memoSheet('gnote',`${acOf(s).name}에 메모`,`${CLS[ST[s].cls].name} 선생님과 원장님만 봐요`,'예: 내일 병원 진료로 결석해요')};
+ACT.tnoteOpen=d=>{need(S.who&&can(S.who,'view',d.s)&&(S.who.role==='teacher'||S.who.role==='owner'));S.mS=d.s;S.sheet='tnote'};
+ACT.gnoteOpen=d=>{need(S.who&&S.who.role==='parent'&&ST[d.s]&&kidOk(S.who,ST[d.s].kid));S.mS=d.s;S.sheet='gnote'};
+ACT.gnoteOk=d=>{gnoteOk(d.id);S.toast='확인했어요 · 보호자 화면에 확인됨으로 보여요'};
+FORMS.tnote=()=>{tnoteAdd(S.mS,$('f_tnote').value);S.toast='보호자에게 메모를 보냈어요'};
+FORMS.gnote=()=>{gnoteAdd(S.mS,$('f_gnote').value);S.toast='학원에 메모를 보냈어요'};
+document.addEventListener('input',e=>{const c=document.querySelector(`[data-cnt="${e.target.id}"]`);if(c)c.textContent=[...e.target.value].length});
+/* 보호자 알림: 새 선생님 메모 · 학원이 내 메모 확인 */
+const memoNotis=ks=>{const w=S.who;if(!w||w.role!=='parent')return [];const L=[];TNOTE.filter(m=>ST[m.s]&&ks.includes(ST[m.s].kid)&&memoSee(w,m,'t')).forEach(m=>L.push({on:m.on,k:ST[m.s].kid,c:colOf(m.s),t:'선생님 메모',d:`${KIDS[ST[m.s].kid].name} · ${acOf(m.s).label} · ${sum1(m.body,40)}`,go:'subj',subj:acOf(m.s).subj}));
+ GNOTE.filter(m=>m.ok&&ks.includes(m.k)&&memoSee(w,m,'g')).forEach(m=>L.push({on:m.ok.on,k:m.k,c:colOf(m.s),t:'학원이 메모를 확인했어요',d:`${KIDS[m.k]?KIDS[m.k].name:''} · ${acOf(m.s).label} · ${sum1(m.body,40)}`,go:'subj',subj:acOf(m.s).subj}));return L};
 /* ================= 시작 화면 ================= */
 /* C6-B2 사용자 지시: 지금은 아이디·비밀번호 단계 없이 역할 → 계정(보호자·아이 등) 고르면 바로 입장. 로그인 화면·해시 비교 코드는 보존, CFG.login=true로 켜면 다시 로그인 */
-const CFG=window.CFG={login:false};
+const CFG=window.CFG={login:true}; /* v10: 아이디·비밀번호 로그인 + 가입이 기본. false면 예전 계정 고르기(보존) */
 function launcher(){
  const R=[['parent','users','보호자','아이들의 학원 기록을 한곳에서'],['kid','smile','아이','오늘 할 숙제와 가는 곳'],['teacher','school','선생님','수업 전 지난 약속을 5초 만에 확인해요'],['owner','home','원장','기록이 빠진 반을 한눈에 보고 챙겨요']];
  if(S.step===0)return `<div class="launch auth"><div class="auth-brand" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 22v-4M12 22v-8M18 22v-12"/><circle cx="22.5" cy="5.5" r="2.4" fill="currentColor" stroke="none"/></svg></div><h1 class="auth-h">아이 배움 기록</h1><p class="auth-p">여러 학원의 진도·숙제·성장을 아이 한 명 기준으로</p><p class="auth-q">어떤 계정으로 들어갈까요?</p>
- <div class="role-list">${R.map(([k,i,n,d])=>`<button class="role-item" data-pick="${k}"><span class="role-tx"><b>${n}</b><span>${d}</span></span>${ic('chev',18)}</button>`).join('')}</div><p class="auth-foot">${CFG.login?'시제품 · 가상 데모 계정으로만 로그인돼요':'시제품 · 가상 데모 계정으로 바로 들어가요'}</p></div>`;
+ <div class="role-list">${R.map(([k,i,n,d])=>`<button class="role-item" data-pick="${k}"><span class="role-tx"><b>${n}</b><span>${d}</span></span>${ic('chev',18)}</button>`).join('')}</div><p class="auth-foot">${CFG.login?'시제품 · 가상 데모 계정이나 새로 가입한 계정으로 들어가요':'시제품 · 가상 데모 계정으로 바로 들어가요'}</p><p class="auth-foot" id="modebadge">${esc(modeTxt())}</p>${SYNC.on?`<p class="auth-foot share-note">${SHARE_NOTE}</p>`:''}</div>`;
  if(S.join&&S.pick==='parent')return joinPage();
+ if(S.signup&&S.pick!=='kid')return signupPage();
  const joinB=S.pick==='parent'?`<button class="btn full u-mt12" data-join="1">초대 코드로 시작하기</button>`:'';
  const nm=Object.fromEntries(R.map(x=>[x[0],x[2]]))[S.pick]||'',kid=S.pick==='kid';
  const desc=(r,id,l)=>r==='parent'?(g=>g?(ACCT[l]&&ACCT[l].inv?`${g.name} · 초대 받음 · ${famSug(id).map(x=>x.ac).join(', ')||'학원'}`:`${g.name}${ACCT[l]&&ACCT[l].nm?' · '+ACCT[l].nm:''} · 아이 ${g.kids.length}명`):'')(GU[id]):r==='kid'?(k=>k?`${k.name} · 초${k.grade}`:'')(KIDS[id]):(t=>t?`${t.name} · ${AC[t.ac].name}`+(r==='teacher'?(L=>L.length?' · '+L.join(', '):' · 맡은 반 없음')(Object.keys(CLS).filter(c=>CLS[c].t===id).map(c=>CLS[c].name)):''):'')(STAFF[id]);
- const L=Object.keys(ACCT).filter(l=>ACCT[l].role===S.pick&&(S.pick!=='kid'||KIDS[ACCT[l].id])).map(l=>[l,ACCT[l].id,desc(S.pick,ACCT[l].id,l),ACCT[l].h===pwh(l,kid?DEMO_PW.kid:DEMO_PW.adult)]);
+ /* v10: 공유 저장소에서는 다른 가족·학원 계정을 늘어놓지 않음 — 데모 계정 + 이 기기에서 쓴 아이만 *//* 검수 V2: 목록은 시드 데모 계정(demo:1)만 — 새로 만든 계정은 어느 기기에도 안 뜸. 아이는 이 기기가 기억하는 가족의 아이도(V1) */const kf=famKnown().flatMap(f=>GU[f].kids);
+ const L=Object.keys(ACCT).filter(l=>ACCT[l].role===S.pick&&(S.pick!=='kid'||KIDS[ACCT[l].id]&&!KIDS[ACCT[l].id].del)&&(isDemoAcct(l)||S.pick==='kid'&&kf.includes(ACCT[l].id))).map(l=>[l,ACCT[l].id,desc(S.pick,ACCT[l].id,l),isDemoAcct(l)]);
+ const pwNote='<p class="auth-foot pw-note">시제품이에요. 실제로 쓰는 비밀번호는 넣지 마세요.</p>',suB=CFG.login&&!kid?`<button class="btn full u-mt12" data-act="signupOpen">처음이에요 · ${nm} 가입하기</button>`:'';
 if(!CFG.login)return `<div class="launch auth"><button class="btn ghost auth-back" data-restart>${ic('back',16)} 역할 다시 고르기</button><h1 class="auth-h">${kid?'누구예요?':nm+' 계정 고르기'}</h1><p class="auth-p">${kid?'내 이름을 누르면 바로 들어가요':'누르면 그 계정 화면으로 바로 들어가요'}</p><div class="list demo-list auth-form" aria-label="데모 계정">${L.map(([l,id,d])=>`<button class="demo-row" data-acct="${esc(id)}" data-lid="${esc(l)}">${kid?ic('smile',24):''}<span class="demo-tx"><b>${esc(kid?KIDS[id].name:d.split(' · ')[0])}</b><span>${esc(kid?'초'+KIDS[id].grade:d.split(' · ').slice(1).join(' · '))}</span></span>${ic('chev',16)}</button>`).join('')||'<p class="sub">아직 계정이 없어요</p>'}</div>${joinB}<p class="auth-foot">시제품 · 가상 데모 계정</p></div>`;
  /* C6-R2-8 아이 로그인: 영문 아이디 대신 이 기기 아이 이름 고르기 → 숫자 4자리 키패드(4자리 누르면 바로 들어가요) */
  if(kid){const sel=S.loginLid&&ACCT[S.loginLid]&&ACCT[S.loginLid].role==='kid'&&KIDS[ACCT[S.loginLid].id]?S.loginLid:'';
-  if(!sel)return `<div class="launch auth"><button class="btn ghost auth-back" data-restart>${ic('back',16)} 역할 다시 고르기</button><h1 class="auth-h">누구예요?</h1><p class="auth-p">내 이름을 누르고 비밀번호 숫자 4개를 눌러요</p><div class="list demo-list auth-form" aria-label="이 기기 아이">${L.map(([l,id,d])=>`<button class="demo-row" data-acct="${esc(id)}" data-lid="${esc(l)}">${ic('smile',24)}<span class="demo-tx"><b>${esc(KIDS[id].name)}</b><span>초${KIDS[id].grade}</span></span>${ic('chev',16)}</button>`).join('')||'<p class="sub">아직 아이가 없어요 · 보호자가 아이를 추가하면 생겨요</p>'}</div><p class="auth-foot">데모 비밀번호 ${DEMO_PW.kid} · 보호자가 새로 만든 아이는 보호자가 정한 숫자</p></div>`;
-  return `<div class="launch auth"><button class="btn ghost auth-back" data-kidback>${ic('back',16)} 다른 이름 고르기</button><h1 class="auth-h">${esc(KIDS[ACCT[sel].id].name)}, 비밀번호를 눌러요</h1><p class="auth-p">숫자 4개</p><form id="login" class="auth-form pin-form" autocomplete="off"><input type="hidden" id="f_lid" name="lid" value="${esc(sel)}"><input id="f_lpw" class="pin-in" name="lpw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="비밀번호 숫자 4자리">${S.loginErr?`<p class="auth-err" role="alert">비밀번호가 맞지 않아요. 다시 눌러 볼까요?</p>`:''}<div class="pinpad">${['1','2','3','4','5','6','7','8','9','del','0'].map(k=>`<button type="button" data-pin="${k}"${k==='del'?' aria-label="하나 지우기"':''}>${k==='del'?ic('back',22):k}</button>`).join('')}<button class="pin-ok" type="submit" disabled>들어가기</button></div></form></div>`}
+  if(!sel)return `<div class="launch auth"><button class="btn ghost auth-back" data-restart>${ic('back',16)} 역할 다시 고르기</button><h1 class="auth-h">누구예요?</h1><p class="auth-p">내 이름을 누르고 비밀번호 숫자 4개를 눌러요. 처음 쓰는 기기면 가족 코드와 이름을 넣어요</p><div class="list demo-list auth-form" aria-label="이 기기 아이">${L.map(([l,id,d])=>`<button class="demo-row" data-acct="${esc(id)}" data-lid="${esc(l)}">${ic('smile',24)}<span class="demo-tx"><b>${esc(KIDS[id].name)}</b><span>초${KIDS[id].grade}</span></span>${ic('chev',16)}</button>`).join('')||'<p class="sub">이 기기에서 들어온 아이가 아직 없어요</p>'}</div><form id="kidname" class="auth-form" autocomplete="off"><label for="f_kfam">가족 코드</label><input id="f_kfam" maxlength="6" autocapitalize="characters" placeholder="${famKnown().length?'이 기기에서 들어온 가족이면 비워도 돼요':'보호자 화면에서 본 6자리'}"><label for="f_kname">내 이름</label><input id="f_kname" maxlength="10" placeholder="내 이름" required>${S.loginErr?`<p class="auth-err" role="alert">${esc(S.loginErr)}</p>`:''}<button class="btn full u-mt8" type="submit">다음</button></form><p class="auth-foot">데모 비밀번호 ${DEMO_PW.kid} · 보호자가 새로 만든 아이는 보호자가 정한 숫자 · 아이 계정은 보호자가 만들어요</p></div>`;
+  return `<div class="launch auth"><button class="btn ghost auth-back" data-kidback>${ic('back',16)} 다른 이름 고르기</button><h1 class="auth-h">${esc(KIDS[ACCT[sel].id].name)}, 비밀번호를 눌러요</h1><p class="auth-p">숫자 4개</p><form id="login" class="auth-form pin-form" autocomplete="off"><input type="hidden" id="f_lid" name="lid" value="${esc(sel)}"><input id="f_lpw" class="pin-in" name="lpw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="비밀번호 숫자 4자리">${S.loginErr?`<p class="auth-err" role="alert">${/쉬어요/.test(S.loginErr)?esc(S.loginErr):'비밀번호가 맞지 않아요. 다시 눌러 볼까요?'}</p>`:''}<div class="pinpad">${['1','2','3','4','5','6','7','8','9','del','0'].map(k=>`<button type="button" data-pin="${k}"${k==='del'?' aria-label="하나 지우기"':''}>${k==='del'?ic('back',22):k}</button>`).join('')}<button class="pin-ok" type="submit" disabled>들어가기</button></div></form></div>`}
  return `<div class="launch auth"><button class="btn ghost auth-back" data-restart>${ic('back',16)} 역할 다시 고르기</button><h1 class="auth-h">${nm} 로그인</h1><p class="auth-p">${kid?'보호자가 아이 추가 때 정한 아이디와 숫자 비밀번호로 들어가요':'아이디와 비밀번호를 넣어 주세요'}</p>
- <form id="login" class="auth-form" autocomplete="off"><label for="f_lid">아이디</label><input id="f_lid" name="lid" autocomplete="username" autocapitalize="none" required value="${esc(S.loginLid||'')}"><label for="f_lpw">비밀번호</label><input id="f_lpw" name="lpw" type="password" autocomplete="current-password" required${kid?' inputmode="numeric"':''}${S.loginErr?' aria-invalid="true" aria-describedby="lgerr"':''}>${S.loginErr?`<p class="auth-err" id="lgerr" role="alert">${esc(S.loginErr)}</p>`:''}<button class="btn pri full" type="submit" disabled>로그인</button></form>
+ <form id="login" class="auth-form" autocomplete="off"><label for="f_lid">아이디</label><input id="f_lid" name="lid" autocomplete="username" autocapitalize="none" required value="${esc(S.loginLid||'')}"><label for="f_lpw">비밀번호</label><input id="f_lpw" name="lpw" type="password" autocomplete="current-password" required${kid?' inputmode="numeric"':''}${S.loginErr?' aria-invalid="true" aria-describedby="lgerr"':''}>${S.loginErr?`<p class="auth-err" id="lgerr" role="alert">${esc(S.loginErr)}</p>`:''}<button class="btn pri full" type="submit" disabled>로그인</button></form>${pwNote}${suB}
  <section class="demo" aria-label="데모 계정"><div class="sec"><h3>데모 계정</h3><span>누르면 아이디·비밀번호가 채워져요</span></div><p class="sub">비밀번호 · ${kid?'아이 '+DEMO_PW.kid+' (보호자가 새로 만든 아이는 정한 숫자)':DEMO_PW.adult}</p><div class="list demo-list">${L.map(([l,id,d,dm])=>`<button class="demo-row" data-acct="${esc(id)}" data-lid="${esc(l)}"${dm?' data-demo="1"':''}><span class="demo-tx"><b>${esc(l)}</b><span>${esc(d)}${dm?'':' · 보호자가 정한 비밀번호'}</span></span>${ic('chev',16)}</button>`).join('')||'<p class="sub">아직 계정이 없어요</p>'}</div>${joinB}</section></div>`}
 /* 로그인 성공 → 그 계정 화면 */
-function loginAs(w,lid){S.who=lid&&ACCT[lid]?{...w,lid}:w;S.pick=w.role;S.tab=0;S.stack=[];S.cf=null;S.gsub=null;S.seg='개요';S.day=null;S.nk=null;S.nbOpen=false;/* Top5-1: 다시 들어가면 늘 홈(지난 하위 화면·구역 X) */S.sheet=null;S.menu=false;S.loginErr='';S.loginLid='';if(w.role==='parent'){S.kid=GU[w.id].kids[0];S.fam=false}}
+function loginAs(w,lid){S.who=lid&&ACCT[lid]?{...w,lid}:w;S.pick=w.role;S.tab=0;S.stack=[];S.cf=null;S.gsub=null;S.seg='개요';S.day=null;S.nk=null;S.nbOpen=false;/* Top5-1: 다시 들어가면 늘 홈(지난 하위 화면·구역 X) */S.sheet=null;S.menu=false;S.loginErr='';S.loginLid='';S.kidCands=null;S.signup=false;if(w.role==='parent'){S.kid=GU[w.id].kids[0];S.fam=false;famRemember(w.id)}if(SYNC.on){if(w.role==='kid'&&lid&&!getDev().kids.includes(lid))getDev().kids.push(lid);sessPut()}}
 /* 로그인 버튼: 아이디·비밀번호가 비면 비활성(아이는 4자리) */
 const lgBtn=()=>{const b=document.querySelector('#login [type=submit]');if(b&&$('f_lid')&&$('f_lpw'))b.disabled=!($('f_lid').value.trim()&&$('f_lpw').value.length>=(S.pick==='kid'?4:1))};
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#login'))lgBtn()});
-FORMS.login=()=>{const lid=$('f_lid').value,pw=$('f_lpw').value;S.loginLid=lid.trim();try{loginAs(loginCheck(S.pick,lid,pw),String(lid).trim().toLowerCase())}catch(e){S.loginErr=e.message}};
+FORMS.login=async()=>{const lid=String($('f_lid').value||'').trim().toLowerCase(),pw=$('f_lpw').value;S.loginLid=lid;if(S.pick==='kid'&&kidLockLeft()){S.loginErr=`5번 틀려서 잠시 쉬어요 · ${Math.ceil(kidLockLeft()/60)}분 뒤에 다시 해요`;return}
+ /* 아이: 이름으로 찾은 후보가 여럿이면(이름 같은 아이) 숫자가 맞는 아이로 */const C=S.pick==='kid'&&S.kidCands&&S.kidCands.includes(lid)?S.kidCands:[lid];let err=null;
+ for(const l of C){try{const w=await loginCheck(S.pick,l,pw);if(w.role==='kid'){kidFailReset();famRemember(guOf(w.id))}loginAs(w,l);return}catch(e){err=err||e}}if(S.pick==='kid'){const k=kidFail();if(k.until)err=new Error('5번 틀려서 5분 동안 쉬어요 · 보호자에게 물어봐요')}S.loginErr=err?err.message:'';S.loginLid=lid};
+FORMS.kidname=()=>{S.loginErr='';const n=String($('f_kname').value||'').trim(),c=String(($('f_kfam')||{}).value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(kidLockLeft()){S.loginErr=`5번 틀려서 잠시 쉬어요 · ${Math.ceil(kidLockLeft()/60)}분 뒤에 다시 해요`;return}
+ /* 검수 V1: 같은 가족 안에서만 찾음 — 가족 코드 또는 이 기기가 기억하는 가족 */let F;if(c){F=Object.keys(GU).filter(f=>GU[f].fcode&&GU[f].fcode===c);if(!F.length){kidFail();S.loginErr='가족 코드가 맞지 않아요 · 보호자 화면의 6자리를 확인해 줘요';return}}else{F=famKnown();if(!F.length){S.loginErr='처음 쓰는 기기예요 · 보호자 화면의 가족 코드를 넣어 줘요';return}}
+ const C=Object.keys(ACCT).filter(l=>ACCT[l].role==='kid'&&KIDS[ACCT[l].id]&&!KIDS[ACCT[l].id].del&&KIDS[ACCT[l].id].name===n&&F.some(f=>GU[f].kids.includes(ACCT[l].id)));if(!C.length){kidFail();S.loginErr='이 가족에 그 이름의 아이가 없어요 · 보호자에게 물어봐요';return}if(!c&&new Set(C.map(l=>guOf(ACCT[l].id))).size>1){S.loginErr='이 기기에 같은 이름이 여러 명이에요 · 가족 코드를 넣어 줘요';return}S.kidCands=C;S.loginLid=C[0]};
+/* ===== v10 가입: 원장(새 학원) · 선생님(학원 코드 → 원장 승인) · 보호자(가입 → 아이 추가·초대 코드). 아이 계정은 보호자가 아이 추가 때 숫자 4자리로 만듦 ===== */
+ACT.signupOpen=()=>{need(CFG.login&&S.pick&&S.pick!=='kid');S.signup=true;S.loginErr='';S.suV=null};
+ACT.signupBack=()=>{S.signup=false;S.loginErr='';S.suV=null};
+function signupPage(){const r=S.pick,v=S.suV||{},nm={owner:'원장',teacher:'선생님',parent:'보호자'}[r];
+ const f=(id,lab,o={})=>`<label for="${id}">${lab}</label><input id="${id}" name="${id}"${o.req===false?'':' required'} maxlength="${o.max||20}"${o.type?` type="${o.type}"`:''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.ac?` autocomplete="${o.ac}"`:''}${o.cap?' autocapitalize="none"':''} value="${o.type==='password'?'':esc(v[id]||'')}">`;
+ return `<div class="launch auth"><button class="btn ghost auth-back" data-act="signupBack">${ic('back',16)} 로그인으로</button><h1 class="auth-h">${nm} 가입</h1><p class="auth-p">${r==='owner'?'새 학원을 만들고 원장 계정을 만들어요':r==='teacher'?'원장님께 받은 학원 코드를 넣어요 · 원장님이 승인하면 반을 맡아요':'가입한 뒤 아이를 추가하거나 학원 초대 코드를 넣어요'}</p>
+ <form id="signup" class="auth-form" autocomplete="off">${r==='owner'?f('f_su_ac','학원 이름',{ph:'예: 햇살수학학원',max:20})+`<label>과목</label><div class="tgs">${SUBJ_ORDER.map((x,i)=>tgRadio('f_su_subj',x,x,(v.subj||SUBJ_ORDER[0])===x)).join('')}</div>`:''}${r==='teacher'?f('f_su_code','학원 코드',{ph:'6자리',max:6}):''}${f('f_su_nm',r==='parent'?'부르는 이름':'이름',{ph:r==='parent'?'예: 엄마, 아빠':'예: 김하늘',max:10})}${r==='parent'?f('f_su_tel','연락처 (가상 · 선택)',{req:false,ph:'010-0000-0000',max:13}):''}${f('f_su_id','아이디',{ph:'영문 소문자·숫자 3~20자',ac:'username',cap:1})}${f('f_su_pw','비밀번호',{type:'password',ph:'6자 이상',ac:'new-password',max:40})}${S.loginErr?`<p class="auth-err" role="alert">${esc(S.loginErr)}</p>`:''}<button class="btn pri full" type="submit">가입하기</button></form><p class="auth-foot pw-note">시제품이에요. 실제로 쓰는 비밀번호는 넣지 마세요.</p>${SYNC.on?`<p class="auth-foot share-note">${SHARE_NOTE}</p>`:''}<p class="auth-foot">${esc(modeTxt())}</p></div>`}
+FORMS.signup=async()=>{const r=S.pick,g=id=>String(($(id)||{}).value||'').trim();S.suV={f_su_ac:g('f_su_ac'),f_su_code:g('f_su_code'),f_su_nm:g('f_su_nm'),f_su_tel:g('f_su_tel'),f_su_id:g('f_su_id'),subj:(document.querySelector('[name=f_su_subj]:checked')||{}).value};S.loginErr='';
+ try{const lid=g('f_su_id').toLowerCase(),pw=($('f_su_pw')||{}).value||'',nm=cleanTxt(g('f_su_nm'),10);
+  need(nm,r==='parent'?'부르는 이름을 적어 주세요':'이름을 적어 주세요');need(/^[a-z0-9-]{3,20}$/.test(lid),'아이디는 영문 소문자·숫자·- 3~20자예요');need(pw.length>=6,'비밀번호는 6자 이상이에요');
+  let a=null,acn='',subj='';
+  if(r==='owner'){acn=cleanTxt(g('f_su_ac'),20);subj=S.suV.subj;need(acn,'학원 이름을 적어 주세요');need(SUBJ_ORDER.includes(subj),'과목을 골라 주세요');need(!acByName(acn),'이미 앱에 있는 학원 이름이에요 · 이름을 조금 다르게 적어 주세요')}
+  if(r==='teacher'){const c=g('f_su_code').toUpperCase().replace(/[^A-Z0-9]/g,'');a=Object.keys(AC).find(x=>acCode(x)===c);need(a,'없는 학원 코드예요 · 원장님께 받은 6자리를 확인해 주세요')}
+  if(r==='parent'){const t=g('f_su_tel');need(!t||telOk(t),'연락처는 '+TEL_MSG)}
+  const hp=await pwMake(lid,pw);await claimLid(lid,r);
+  if(r==='owner'){a=nid();AC[a]={name:acn,subj,label:subj,mode:'반 수업',c:'#5b7f6e',at:TODAY};const o=nid();STAFF[o]={name:nm+' 원장',ac:a,role:'owner',at:TODAY};acctAdd(lid,'owner',o,hp);loginAs({role:'owner',id:o},lid);S.toast=`${acn} 학원을 만들었어요`}
+  else if(r==='teacher'){const t=nid();STAFF[t]={name:/(선생님|사범님)$/.test(nm)?nm:nm+' 선생님',ac:a,role:'teacher',wait:1,at:TODAY,lid};acctAdd(lid,'teacher',t,hp);loginAs({role:'teacher',id:t},lid);S.toast='가입했어요 · 원장님 승인을 기다려요'}
+  else{const t=g('f_su_tel'),f0=famByTel(t);/* 원장이 같은 연락처로 원생을 등록해 둔 가족이면 그 가족으로(초대 수락 화면), 이미 가입한 연락처면 막음 */need(!f0||!Object.keys(ACCT).some(l=>ACCT[l].role==='parent'&&ACCT[l].id===f0),'이미 가입한 연락처예요 · 그 계정으로 들어가거나 가족에게 보호자 초대 코드를 받아요');const f=f0||nid();if(!GU[f])GU[f]={name:nm+' 가족',kids:[],tel:t};famCodeOf(f);acctAdd(lid,'parent',f,hp);ACCT[lid].nm=nm;loginAs({role:'parent',id:f},lid);S.toast='가입했어요 · 아이를 추가해 주세요'}
+  S.suV=null}
+ catch(e){S.loginErr=e.message}};
+/* 원장: 선생님 가입 요청 승인·거절(선생님 가입 = STAFF.wait) */
+const tchWaits=a=>Object.keys(STAFF).filter(t=>STAFF[t].ac===a&&STAFF[t].role==='teacher'&&STAFF[t].wait);
+ACT.tchOk=d=>{const t=STAFF[d.t];need(t&&t.wait&&ownAc()===t.ac);delete t.wait;t.okAt=TODAY;S.toast=`${josa(t.name,'을')} 승인했어요 · 반 만들기·담당 교체에서 고를 수 있어요`};
+ACT.tchNo=d=>{const t=STAFF[d.t];need(t&&t.wait&&ownAc()===t.ac);Object.keys(ACCT).filter(l=>ACCT[l].id===d.t).forEach(l=>delete ACCT[l]);delete STAFF[d.t];S.toast='가입 요청을 거절했어요'};
+const tchWaitCard=a=>{const L=tchWaits(a);return L.length?`<div class="card" id="tchwaits"><p class="t1 u-fs17">선생님 가입 요청 ${L.length}명</p>${L.map(t=>`<div class="crow"><span class="ct"><b>${esc(STAFF[t].name)}</b><span>${md(STAFF[t].at||TODAY)} 가입 · 학원 코드로</span></span><span class="cv"><button class="tlink" data-act="tchNo" data-t="${esc(t)}">거절</button> <button class="btn pri" data-act="tchOk" data-t="${esc(t)}">승인</button></span></div>`).join('')}</div>`:''};
+const tchWaitPage=()=>`<div class="launch auth" id="tchwait"><h1 class="auth-h">원장님 승인을 기다리고 있어요</h1><p class="auth-p">${esc(AC[STAFF[S.who.id].ac].name)}에 가입했어요. 원장님이 승인하면 이 화면이 바로 바뀌어요.</p><button class="btn full u-mt12" data-restart>로그아웃</button><p class="auth-foot">${esc(modeTxt())}</p></div>`;
 
 /* ================= 렌더 ================= */
 /* 상세 진입 권한: 스택 맨 위 화면을 can()/canCls()로 다시 확인 (상태 조작 대비) */
@@ -2739,7 +3001,7 @@ ACT.reportPrint=()=>{setTimeout(()=>{try{window.print()}catch(_){}},50)};
 /* C8-58: 기록 시트를 바깥 탭·뒤로가기로 닫아도 초안 유지 — 같은 반 기록 시트를 다시 열면 입력값 복원, 저장하면 비움 */
 function recKeep(){if(S.sheet!=='rec'||!$('rec'))return;const sn=formSnap($('rec'));const c=$('f_cls')?.value;if(sn&&c)S.recKeep={c,sn}}
 function recKeepApply(){const k=S.recKeep;if(!k||S.sheet!=='rec'||!$('rec'))return;if(($('f_cls')?.value)!==k.c)return;S.recKeep=null;formRestore(k.sn);if($('recSum')&&typeof recSumText==='function')$('recSum').textContent=recSumText()}
-function render(){try{compPre();heldFlush();/* C8 추가 C8-17: 교사·원장 화면도 같은 TEST·BOOK(기록의 시험·단원 끝) */if(typeof sesSync==='function')sesSync();renderInner();recKeepApply();histSync();if($('recSum'))$('recSum').textContent=recSumText()}catch(err){console.error(err);const msg=String(err&&err.message||err),h=[...msg].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36).toUpperCase().slice(-4);S.err={code:'E-'+h,at:md(TODAY)+' '+NOW,msg,who:S.who?S.who.role:'-',view:(S.stack.at(-1)||{}).kind||'tab'+S.tab};
+function render(){try{{const n=document.querySelector('p.note');if(n&&n.firstChild)n.firstChild.textContent='모든 이름·점수·기록은 가상입니다 · '+(SYNC.st==='local'?'이 기기에만 저장돼요':modeTxt())}compPre();heldFlush();/* C8 추가 C8-17: 교사·원장 화면도 같은 TEST·BOOK(기록의 시험·단원 끝) */if(typeof sesSync==='function')sesSync();renderInner();recKeepApply();histSync();if($('recSum'))$('recSum').textContent=recSumText()}catch(err){console.error(err);const msg=String(err&&err.message||err),h=[...msg].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36).toUpperCase().slice(-4);S.err={code:'E-'+h,at:md(TODAY)+' '+NOW,msg,who:S.who?S.who.role:'-',view:(S.stack.at(-1)||{}).kind||'tab'+S.tab};
  let tabs=[];try{const r=S.who.role,st=S.stack;S.stack=[];try{tabs=(r==='parent'?parentApp():r==='kid'?kidApp():r==='teacher'?teacherApp():ownerApp()).tabs||[]}finally{S.stack=st}}catch(_){}
  $('scr').innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="top">${S.stack.length?`<button class="btn u-minh38-p0-10" data-back aria-label="뒤로">${ic('back',18)}</button>`:''}<p class="t1 u-m0">문제가 생겼어요</p></div><div class="main" id="main"><div class="card u-mt24-tacenter" role="alert"><p class="t1">화면을 불러오지 못했어요</p><p class="sub">입력한 내용은 이 폰에 저장돼 있어요. 다시 시도하거나 아래 탭으로 이동해요.</p><p class="sub u-mt8" id="errcode">오류 코드 <b>${esc(S.err.code)}</b> · ${esc(S.err.at)}</p><div class="bt2 u-mt14"><button class="btn pri" data-act="retry">다시 시도</button><button class="btn" data-restart>처음으로</button></div><button class="btn full u-mt8" data-act="errCopy">오류 내용 복사</button></div></div>${tabs.length?`<nav class="tabbar">${tabs.map(([k,n],i)=>`<button data-tab="${i}" aria-pressed="${i===S.tab}">${ic(k,24)}${esc(n)}</button>`).join('')}</nav>`:''}${S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:''}`}}
 ACT.errCopy=()=>{const e=S.err||{};const t=`[시제품 오류 ${e.code}] ${e.at} · 역할 ${e.who} · 화면 ${e.view} · ${e.msg}`;S.errText=t;try{navigator.clipboard.writeText(t).catch(()=>{})}catch(_){}S.toast='오류 내용을 복사했어요'};
@@ -2750,10 +3012,12 @@ function renderInner(){
  const scr=$('scr');
  /* 중대2: 시트를 닫으면 '연 순간 알던 값'도 버림(다음에 열 때 새로) */if(S.sheet!=='rec')S.recBase=null;if(S.sheet!=='hwchg'){S.hwBase=null;S.hwDelAsk=null}
  /* C9-35: 열람 링크 '앱으로 연결'(#join=코드) → 보호자 초대 코드 시작 화면, 코드 칸 채움 */{const m=/^#join=([A-Z0-9]{6})$/i.exec(location.hash||'');if(m){S.who=null;S.pick='parent';S.step=1;S.join=true;S.joinErr='';S.joinCls=null;S.joinV={c:m[1].toUpperCase()};try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}}}
+ /* v10: 공유 저장소 로딩·빈 db 화면(저장 안 함) */if(SYNC.st!=='local'&&SYNC.st!=='live'){scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`+syncScreen();return}
  {const vt=viewTok();if(vt){scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`+viewPage(vt);return}}
- if(!S.who){scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`+launcher();return}
+ if(!S.who){scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`+syncBanner()+launcher()+toastHtml();return}
+ if(S.who.role==='teacher'&&STAFF[S.who.id]&&STAFF[S.who.id].wait){scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`+syncBanner()+tchWaitPage()+toastHtml();return}
  if(location.hash==='#crash-test')throw new Error('crash-test');
- if(S.who.role==='parent'&&GU[S.who.id]&&!GU[S.who.id].kids.length){scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`+invAcceptPage()+toastHtml();return}
+ if(S.who.role==='parent'&&GU[S.who.id]&&!GU[S.who.id].kids.length){const sh=S.sheet==='addkid'?addkidSheet():'';scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>`+syncBanner()+invAcceptPage()+toastHtml()+(sh?`<div class="sheet" data-close="1"><div class="pan"><div class="grab"></div>${sh}</div></div>`:'');document.body.classList.toggle('sheet-open',!!sh);return}
  /* 중대1: 보호자가 보는 아이(S.kid)·리포트 아이(S.rK)도 렌더마다 kidOk로 다시 확인(상태 조작 대비) — 아니면 자기 아이로 되돌리고 '볼 수 없는 기록' */
  if(S.who.role==='parent'&&GU[S.who.id]&&(!kidOk(S.who,S.kid)||S.sheet==='report'&&!kidOk(S.who,S.rK))){S.kid=GU[S.who.id].kids[0];S.fam=false;S.rK=null;S.stack=[{kind:'deny'}];S.sheet=null}
  const r=S.who.role,appF=()=>r==='parent'?parentApp():r==='kid'?kidApp():r==='teacher'?teacherApp():ownerApp();let v;
@@ -2762,10 +3026,10 @@ function renderInner(){
  const sheet=S.sheet==='rec'?recSheet()
   :S.sheet==='bulkinv'&&S.bulkC&&CLS[S.bulkC]?bulkSheet(S.bulkC)
   :S.sheet==='ccancel'&&CONS.find(x=>x.id===S.cId)?ccancelSheet(CONS.find(x=>x.id===S.cId))
-  :S.sheet==='addkid'?`<p class="t1">아이 추가</p><p class="sub">아이를 먼저 등록하고, 학원 초대를 받으면 연결돼요</p><form id="addkid"><label for="f_kn">이름</label><input id="f_kn" required maxlength="6" placeholder="예: 지호"><label>학년</label><div class="sg3">${[1,2,3,4,5,6].map(g=>tgRadio('f_kg',g,'초'+g,false)).join('')}</div>${CFG.login?`<label for="f_kpin">아이 로그인 비밀번호 (숫자 4자리)</label><input id="f_kpin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" required autocomplete="new-password" placeholder="숫자 4자리"><p class="sub">아이디는 자동으로 만들어져요. 비밀번호는 이 폰에 해시로만 저장돼요.</p>`:''}<p class="sub">만 14세 미만이라 보호자 동의를 함께 기록해요</p><button class="btn pri full">추가</button></form>`
+  :S.sheet==='addkid'?addkidSheet()
   :S.sheet==='inv'&&S.invS&&INV[S.invS]?`<p class="t1">${esc(ST[S.invS].name)} 보호자 초대</p><p class="sub">1회용 개별 초대 · ${md(INV[S.invS].until)}(${dow(INV[S.invS].until)})까지</p><div class="card u-bgapp-tacenter-m12-0"><p class="sub">초대 코드</p><span class="num u-ls_18em" id="invcode">${esc(INV[S.invS].code)}</span></div><p class="sub">${esc(invText(S.invS))}</p><button class="btn pri full u-mt12" data-act="invCopy" data-s="${S.invS}">문구 복사</button>`
   :S.sheet==='addst'?`<p class="t1">원생 추가</p><p class="sub">명부 번호는 자동으로 붙어요. 보호자 연결은 연결 탭에서 초대해요.</p><form id="addst"><label>이름</label><input id="f_sn" required maxlength="10" placeholder="예: 하윤"><label>학년</label><div class="tgs">${[1,2,3,4,5,6].map(g=>tgRadio('f_sg',g,'초'+g,false)).join('')}</div><label for="f_stel">보호자 연락처 (가상 · 선택)</label><input id="f_stel" inputmode="tel" maxlength="13" pattern="[0-9-]*" placeholder="010-0000-0000"><label>반</label><select id="f_sc">${Object.keys(CLS).filter(c=>CLS[c].ac===STAFF[S.who.id].ac).map(c=>`<option value="${c}">${esc(CLS[c].name)}</option>`).join('')}</select><button class="btn pri full u-mt16">추가</button></form>`
-  :S.sheet==='addcls'?`<p class="t1">반 만들기</p><form id="addcls"><label>반 이름</label><input id="f_cn" required maxlength="12" placeholder="예: 초3 수채화반"><label>요일</label><div class="tgs">${[1,2,3,4,5,6].map(x=>tgChip('f_cd',x,'일월화수목금토'[x])).join('')}</div><label>시작 · 끝 (24시간)</label><div class="u-dflex-g8-aicenter">${timeSel('f_cs','16:00')}<span>~</span>${timeSel('f_ce','17:00')}</div><label>담당 선생님</label><select id="f_ct">${Object.entries(STAFF).filter(([,v])=>v.ac===STAFF[S.who.id].ac).map(([k,v])=>`<option value="${k}">${esc(v.name)}${v.role==='owner'?' (원장 직접)':''}</option>`).join('')}</select><button class="btn pri full u-mt16">만들기</button></form>`
+  :S.sheet==='addcls'?`<p class="t1">반 만들기</p><form id="addcls"><label>반 이름</label><input id="f_cn" required maxlength="12" placeholder="예: 초3 수채화반"><label>요일</label><div class="tgs">${[1,2,3,4,5,6].map(x=>tgChip('f_cd',x,'일월화수목금토'[x])).join('')}</div><label>시작 · 끝 (24시간)</label><div class="u-dflex-g8-aicenter">${timeSel('f_cs','16:00')}<span>~</span>${timeSel('f_ce','17:00')}</div><label>담당 선생님</label><select id="f_ct">${Object.entries(STAFF).filter(([,v])=>v.ac===STAFF[S.who.id].ac&&!v.wait).map(([k,v])=>`<option value="${k}">${esc(v.name)}${v.role==='owner'?' (원장 직접)':''}</option>`).join('')}</select><button class="btn pri full u-mt16">만들기</button></form>`
   :S.sheet==='schg'&&S.schC&&CLS[S.schC]?schgSheet(S.schC):S.sheet==='creq'&&S.cS&&ST[S.cS]?creqSheet(S.cS):S.sheet==='cnote'&&CONS.find(x=>x.id===S.cId)?cnoteSheet(CONS.find(x=>x.id===S.cId)):S.sheet==='cprop'&&CONS.find(x=>x.id===S.cId)?cpropSheet(CONS.find(x=>x.id===S.cId)):S.sheet==='report'&&S.rK&&KIDS[S.rK]?reportSheet(S.rK)
   :S.sheet==='links'&&S.who.role==='parent'?linksSheet()
   :S.sheet==='unlink'&&S.ulS&&ST[S.ulS]&&can(S.who,'unlink',S.ulS)?(ST[S.ulS].link==='pending'?`<p class="t1">${esc(ST[S.ulS].name)} · ${esc(acOf(S.ulS).name)} 연결 요청을 취소할까요?</p><p class="sub">학원이 아직 확인하지 않은 요청이에요. 취소하면 학원 확인 목록에서도 빠져요.</p>${cfmBtns('unlink',S.ulS,'요청 취소')}`:`<p class="t1">${esc(ST[S.ulS].name)} · ${esc(acOf(S.ulS).name)} 연결을 해제할까요?</p><p class="sub">해제하면 보호자·아이 화면에서 이 학원 기록이 바로 빠져요. 기록 원본은 학원에 그대로 보관되고, 다시 연결하려면 학원 초대 코드가 필요해요.</p>${cfmBtns('unlink',S.ulS,'연결 해제')}`)
@@ -2773,15 +3037,15 @@ function renderInner(){
   :S.sheet==='coffer'&&S.cS&&ST[S.cS]&&can(S.who,'consult',S.cS)?cofferSheet(S.cS)
   :S.sheet&&SHEETS[S.sheet]?SHEETS[S.sheet]()
   :S.sheet==='code'?`<p class="t1">초대 코드 입력</p><p class="sub">학원 코드·반 코드·아이 코드 중 받은 6자리를 넣어요.</p><form id="code"><label for="f_code" class="vh">초대 코드</label><input id="f_code" required placeholder="예: AB12CD" maxlength="6" autocapitalize="characters"><button class="btn pri full u-mt16">연결 요청</button></form>`:'';
- /* C8-47: 프로필 메뉴는 딤 위에, 로그아웃은 맨 아래 별도 묶음 */const menu=S.menu?`<button class="menu-dim" data-menu aria-label="메뉴 닫기"></button><div class="menu">${r==='parent'?GUARD.cur.kids.map(x=>`<button data-kid="${x}">${esc(KIDS[x].name)} 보기</button>`).join('')+`<button data-sheet="addkid">아이 추가</button><button data-act="kidMode">${esc(KIDS[S.kid].name)} 아이 모드로 넘기기</button><button data-sheet="links">학원 연결 관리</button><button data-sheet="notiinfo">알림 안내</button>`:''}${!S.kidLock&&r!=='kid'&&vlMine().length?`<button data-sheet="vlinks">보낸 열람 링크 ${vlMine().length}개</button>`:''}${DEV&&!S.kidLock?'<button data-act="resetData">시제품 데이터 초기화 (개발 모드)</button>':''}<hr class="menu-sep">${S.kidLock?'<button data-sheet="kidback">보호자로 돌아가기</button>':'<button data-act="switchAcct">계정 바꾸기</button><button data-restart>로그아웃</button>'}</div>`:'';
- scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>${S.offline?'<div class="offline" role="status">인터넷이 끊겼어요 · 이 폰에 저장된 내용은 그대로 보여요</div>':''}<div class="top ${v.kid?'kid':''}">${v.back?`<button class="btn u-minh38-p0-10" data-back aria-label="뒤로">${ic('back',18)}</button>`:''}<div class="u-fx1"><h2>${esc(v.title)}</h2><p>${esc(v.sub||'')}</p></div>${v.bell?`<button class="avbtn u-positionrelative-w38-h38-cink" data-push="noti" aria-label="알림">${ic('flag',22).replace(I.flag,'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4')}${unread()?`<span class="u-positionabsolute-top2-right2-minw16-h1">${unread()}</span>`:''}</button>`:''}${r!=='kid'&&!v.back&&!v.noAdd&&addCtx(r)?`<button class="addbtn" data-sheet="${r==='parent'?'addmenu':'staffadd'}" aria-label="추가">${ic('plus',18)}추가</button>`:''}<button class="avbtn" data-menu aria-label="${r==='parent'?'보호자 계정 메뉴':'계정 메뉴'}"><span class="av${r==='kid'?' av-kid':''}">${esc((r==='parent'?whoNick()||nm:nm.replace(/^[A-Z가-힣]{1,2} (원장|관장)$/,'$1'))[0]||'')}</span></button></div>
+ /* C8-47: 프로필 메뉴는 딤 위에, 로그아웃은 맨 아래 별도 묶음 */const menu=S.menu?`<button class="menu-dim" data-menu aria-label="메뉴 닫기"></button><div class="menu">${r==='parent'?GUARD.cur.kids.map(x=>`<button data-kid="${x}">${esc(KIDS[x].name)} 보기</button>`).join('')+`<button data-sheet="addkid">아이 추가</button><button data-act="kidMode">${esc(KIDS[S.kid].name)} 아이 모드로 넘기기</button><button data-sheet="links">학원 연결 관리</button><button data-sheet="notiinfo">알림 안내</button>`:''}${!S.kidLock&&r!=='kid'&&vlMine().length?`<button data-sheet="vlinks">보낸 열람 링크 ${vlMine().length}개</button>`:''}${DEV&&!S.kidLock?'<button data-act="resetData">시제품 데이터 초기화 (개발 모드)</button>':''}<p class="menu-mode" id="modebadge">${esc(BUILD.ver)} · ${esc(modeTxt())}</p><hr class="menu-sep">${S.kidLock?'<button data-sheet="kidback">보호자로 돌아가기</button>':'<button data-act="switchAcct">계정 바꾸기</button><button data-restart>로그아웃</button>'}</div>`:'';
+ scr.innerHTML=`<div class="sb"><span>9:41</span><span>●●● ▮</span></div>${SYNC.on?syncBanner():S.offline?'<div class="offline" role="status">인터넷이 끊겼어요 · 이 폰에 저장된 내용은 그대로 보여요</div>':''}<div class="top ${v.kid?'kid':''}">${v.back?`<button class="btn u-minh38-p0-10" data-back aria-label="뒤로">${ic('back',18)}</button>`:''}<div class="u-fx1"><h2>${esc(v.title)}</h2><p>${esc(v.sub||'')}</p></div>${v.bell?`<button class="avbtn u-positionrelative-w38-h38-cink" data-push="noti" aria-label="알림">${ic('flag',22).replace(I.flag,'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4')}${unread()?`<span class="u-positionabsolute-top2-right2-minw16-h1">${unread()}</span>`:''}</button>`:''}${r!=='kid'&&!v.back&&!v.noAdd&&addCtx(r)?`<button class="addbtn" data-sheet="${r==='parent'?'addmenu':'staffadd'}" aria-label="추가">${ic('plus',18)}추가</button>`:''}<button class="avbtn" data-menu aria-label="${r==='parent'?'보호자 계정 메뉴':'계정 메뉴'}"><span class="av${r==='kid'?' av-kid':''}">${esc((r==='parent'?whoNick()||nm:nm.replace(/^[A-Z가-힣]{1,2} (원장|관장)$/,'$1'))[0]||'')}</span></button></div>
  <div class="main ${v.kid?'kid':''}" id="main">${v.body}</div>
  <nav class="tabbar">${v.tabs.map(([k,n,b],i)=>`<button data-tab="${i}" aria-pressed="${i===S.tab&&!v.back}"${b?` aria-label="${n} · 새 요청 ${b}건"`:''}>${ic(k,24)}${n}${b?`<span class="tbadge">${b}</span>`:''}</button>`).join('')}</nav>${menu}${toastHtml()}${pushHtml()}${sheet?`<div class="sheet" data-close="1"><div class="pan"><div class="grab"></div>${sheet}</div></div>`:''}`;
  /* C7-R1-2: 디버그 푸터(볼 수 있는 학원) 제거 */
  document.body.classList.toggle('sheet-open',!!sheet);
  if(S.toast){clearTimeout(window._t);window._t=setTimeout(()=>{S.toast='';document.querySelector('.toast')?.remove()},S.sheet?2000:2600)}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;if(S.busy==='act'){e.preventDefault();return}
  if(d.close&&e.target!==b)return;S.toast='';S.toastErr=0;S.undo=null;const keepMenu=false;
  try{
   if(d.pick){S.pick=d.pick;S.step=1;S.loginErr='';S.loginLid='';S.join=false}
@@ -2791,7 +3055,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
   else if(d.acct&&S.pick==='kid'){S.loginLid=d.lid||'';S.loginErr=''}
   else if(d.acct){if($('f_lid')){$('f_lid').value=d.lid||'';$('f_lpw').value=d.demo?DEMO_PW.adult:'';lgBtn();(d.demo?document.querySelector('#login [type=submit]'):$('f_lpw')).focus()}return}
   else if('pin' in d){const i=$('f_lpw');if(i){i.value=d.pin==='del'?i.value.slice(0,-1):(i.value+d.pin).slice(0,4);lgBtn();if(i.value.length===4)$('login').requestSubmit()}return}
-  else if('kidback' in d){S.loginLid='';S.loginErr=''}
+  else if('kidback' in d){S.loginLid='';S.loginErr='';S.kidCands=null}
   else if('restart' in d&&S.kidLock){S.sheet='kidback';S.menu=false}
   else if('restart' in d)logoutTo(0)
   else if('menu' in d){S.menu=!S.menu;render();return}
@@ -2823,7 +3087,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
   else if(d.bulk){const x0=SES.find(x=>x.id===d.bulk);need(x0&&S.who.role==='teacher'&&teachesCls(S.who.id,x0.cls));Object.keys(COMP).filter(k=>k.startsWith(d.bulk+'|')&&COMP[k].ac!=='absent'&&!COMP[k].pre).forEach(k=>Object.assign(COMP[k],{ac:'checked',mode:'bulk'}));S.toast='전원 확인했어요'}
   else if(d.approve){/* 승인 버튼 하나(ownerQueue key): 원생 연결 대기 = s, 보호자 연결 요청 = lreq:id (C9-02) */if(/^lreq:/.test(d.approve))ACT.lreqOpen({id:d.approve.slice(5)});else{need(can(S.who,'approve',d.approve)&&ST[d.approve].link==='pending');S.apS=d.approve;S.sheet='apprv'}}
   else if(d.invite){const s=d.invite;need(can(S.who,'invite',s));invEnsure(s);guardEntry(s);/* C6-B4: 초대하면 시작 화면에 '○○ 보호자(초대 받음)' 진입(같은 연락처 가족이 있으면 그 가족에 연결 요청) */S.invS=s;S.sheet='inv'}
-  else if(d.act&&ACT[d.act])ACT[d.act](d);
+  else if(d.act&&ACT[d.act]){const r=ACT[d.act](d);/* v10.1: 비동기 동작(해시 계산 등) — 끝난 뒤 저장·다시 그림, 그동안 다른 누름은 무시 */if(r&&typeof r.then==='function'){S.busy='act';r.then(()=>{S.busy=null;save();render()},err=>{S.busy=null;S.toast=err.message;S.toastErr=1;save();render()});return}}
   else return;
  }catch(err){S.toast=err.message;S.toastErr=1}
  if(!d.menu)S.menu=false;save();render();if(!d.read&&!d.chk&&!d.res)$('main')&&($('main').scrollTop=0);
@@ -2831,14 +3095,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
 document.addEventListener('change',e=>{const t=e.target;if(t.closest&&t.closest('#rec')&&/^f_(ob|hc)_/.test(t.name||'')){t.closest('.unit')?.classList.add('chg');if($('recSum'))$('recSum').textContent=recSumText()}});
 document.addEventListener('input',e=>{if(e.target.id==='f_due'&&$('f_dow')){const v=e.target.value,c=$('f_cls')?.value;$('f_dow').textContent=v?`${md(v)}(${dow(v)})`+(c&&v===nextCls(c,TODAY)?' · 다음 수업':''):''}
 });
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;if(f==='rec')S.recKeep=null;S.toastErr=0;S.undo=null;S.keepSheet=0;try{
+const addkidSheet=()=>`<p class="t1">아이 추가</p><p class="sub">아이를 먼저 등록하고, 학원 초대를 받으면 연결돼요</p><form id="addkid"><label for="f_kn">이름</label><input id="f_kn" required maxlength="6" placeholder="예: 지호"><label>학년</label><div class="sg3">${[1,2,3,4,5,6].map(g=>tgRadio('f_kg',g,'초'+g,false)).join('')}</div>${CFG.login?`<label for="f_kpin">아이 로그인 비밀번호 (숫자 4자리)</label><input id="f_kpin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" required autocomplete="new-password" placeholder="숫자 4자리"><p class="sub">아이디는 자동으로 만들어져요. 비밀번호는 이 폰에 해시로만 저장돼요.</p>`:''}<p class="sub">만 14세 미만이라 보호자 동의를 함께 기록해요</p><button class="btn pri full">추가</button></form>`;
+/* v10 아이 추가(보호자): 아이 비밀번호 숫자 4자리는 crypto.subtle 해시만 저장 */
+FORMS.addkid=async()=>{need(S.who&&S.who.role==='parent');const pin=CFG.login?($('f_kpin')?.value||'').trim():'1234';/* C6-R3-7: 로그인 꺼짐이면 칸 없이 데모 비밀번호 */if(!/^[0-9]{4}$/.test(pin))throw new Error('아이 비밀번호는 숫자 4자리예요');const kn=$('f_kn').value.trim();need(kn,'이름을 적어 주세요');need([...kn].length<=6,'이름은 6자까지 적어요');need(!famKidByName(S.who.id,kn),'이미 있는 아이예요 · 같은 아이는 한 번만 추가해요');const kg=document.querySelector('[name=f_kg]:checked');need(kg,'학년을 골라 주세요');
+ const f=S.who.id,lid=lidNew('kid','kid'),hp=await pwMake(lid,pin);need(S.who&&S.who.id===f&&!famKidByName(f,kn),'이미 있는 아이예요 · 같은 아이는 한 번만 추가해요');const km=kidMake(f,kn,+kg.value,{lid,...hp});S.kid=km.id;S.fam=false;S.stack=[];S.tab=0;S.toast='아이를 추가했어요'};
+/* v10: 제출 처리 — FORMS가 Promise를 돌려주면(해시·아이디 선점) 끝날 때까지 버튼을 잠그고 두 번째 제출은 무시 */
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;if(S.busy)return;if(f==='rec')S.recKeep=null;S.toastErr=0;S.undo=null;S.keepSheet=0;try{
  if(f==='schg')schgSubmit();if(f==='creq')creqSubmit();if(f==='cnote')cnoteSubmit();if(f==='cprop')cpropSubmit();
- if(f==='addkid'){need(S.who&&S.who.role==='parent');const pin=CFG.login?($('f_kpin')?.value||'').trim():'1234';/* C6-R3-7: 로그인 꺼짐이면 칸 없이 데모 비밀번호 */if(!/^[0-9]{4}$/.test(pin))throw new Error('아이 비밀번호는 숫자 4자리예요');const kn=$('f_kn').value.trim();need(kn,'이름을 적어 주세요');need([...kn].length<=6,'이름은 6자까지 적어요');need(!famKidByName(S.who.id,kn),'이미 있는 아이예요 · 같은 아이는 한 번만 추가해요');const kg=document.querySelector('[name=f_kg]:checked');need(kg,'학년을 골라 주세요');const km=kidMake(S.who.id,kn,+kg.value,pin),n=km.lid.slice(3);S.kid=km.id;S.fam=false;S.stack=[];S.tab=0;S.toast=CFG.login?'아이를 추가했어요':'아이를 추가했어요'}
+
  if(f==='coffer')cofferSubmit();
  if(f==='addst'){const c=$('f_sc').value,a=STAFF[S.who.id].ac;need(CLS[c].ac===a,'우리 학원 반이 아니에요');{const sn=$('f_sn').value.trim(),tel=($('f_stel')?.value||'').trim(),gq=document.querySelector('[name=f_sg]:checked');need(sn,'이름을 적어 주세요');need([...sn].length<=10,'이름은 10자까지 적어요');need(gq,'학년을 골라 주세요');need(!tel||telOk(tel),'연락처는 '+TEL_MSG);const g0=+gq.value;need(!stSame(a,sn,tel),'이미 있는 원생이에요(같은 이름·같은 보호자 연락처)');dupGate('addst',a,c,sn,g0);const id=nid(),no=a+'-'+String(Object.values(ST).filter(x=>x.ac===a).length+1).padStart(3,'0');addSt(id,c,sn,g0,null,'none',TODAY);ST[id].no=no;ST[id].tel=tel;HW[id]=[];const f=tel?guardEntry(id):null;/* C8 추가: 토스트는 2토막까지(학년 다름은 앞 단계에서 확인함) */S.toast=`${josa(sn,'을')} 추가했어요`}}
  if(f==='addcls'){const a=STAFF[S.who.id].ac,ds=[...document.querySelectorAll('[name=f_cd]:checked')].map(x=>+x.value),t=$('f_ct').value,s1=$('f_cs').value,e1=$('f_ce').value;/* C8-56: 오류는 throw → 입력값 유지(formSnap) */const cn=$('f_cn').value.trim();need(cn,'반 이름을 적어 주세요');need(ds.length,'요일을 하나 이상 골라 주세요');need(s1<e1,'시작 시각이 끝 시각보다 빨라야 해요');need(STAFF[t]&&STAFF[t].ac===a,'우리 학원 선생님을 골라 주세요');const id=nid(),base=Object.values(CLS).find(x=>x.ac===a);CLS[id]={ac:a,name:cn,grade:0,at:TODAY,atT:NOW,tpl:base?base.tpl:'GEN',when:ds.map(x=>'일월화수목금토'[x]).join('·')+' '+s1,t};SLOT[id]={d:ds,s:s1,e:e1};S.toast='반을 만들었어요'}
  if(f==='code')anyCode($('f_code').value,S.kid);
- if(FORMS[f])FORMS[f]();
+ if(FORMS[f]){const r=FORMS[f]();if(r&&typeof r.then==='function'){const form=e.target;S.busy=f;form.setAttribute('aria-busy','true');form.querySelectorAll('button').forEach(b=>b.disabled=true);
+  r.then(()=>{S.busy=null;if(!S.keepSheet&&S.sheet)S.sheet=null;S.keepSheet=0;save();render()},err=>{S.busy=null;const snap=formSnap(form);S.toast=err.message;S.toastErr=1;save();render();formRestore(snap)});return}}
  }catch(err){const snap=formSnap(e.target);S.toast=err.message;S.toastErr=1;save();render();formRestore(snap);return}
  if(!S.keepSheet&&S.sheet){S.sheet=null;_clickBlock={until:Date.now()+400,x:_lastPt.x,y:_lastPt.y}}S.keepSheet=0;save();render()});
 /* C8-57: 시트가 제출로 닫힌 뒤 400ms 동안 클릭 차단(더블탭이 아래 탭·버튼을 누르지 않게) */
@@ -2852,7 +3122,7 @@ function codeSubmit(c0){need(S.who&&S.who.role==='parent'&&kidOk(S.who,S.kid));c
  st.kid=S.kid;st.link='pending';st.req=TODAY;st.reqBy='code';st.usedCode=c;delete INV[s];S.toast=`${KIDS[S.kid].name} 연결을 요청했어요`}
 /* C4-B1 E2E-9·10: 연결 해제(보호자·원장) · 퇴원(원장). 보호자 화면은 link로 즉시 제외, 기록 원본은 학원 쪽 보관 */
 function linksSheet(){const L=GUARD.cur.kids.flatMap(k=>Object.keys(ST).filter(s=>ST[s].kid===k&&ST[s].link!=='none'));const g=GU[S.who.id],sg=famSug(S.who.id),wt=linkWaits(S.who.id);
- return (sg.length?`<p class="t1">학원이 등록한 우리 아이</p><p class="sub">보호자 연락처가 같아요. 맞으면 연결해요 · 같은 아이는 하나로 합쳐져요</p><div class="clist" id="sugs">${sg.map(x=>`<div class="crow"><span class="ct"><b>${esc(x.name)} · 초${x.grade}</b><span>${esc(x.ac)}${x.k?' · '+esc(KIDS[x.k].name)+'에 합쳐요':' · 새 아이로 추가'}</span></span><span class="cv"><button class="more2" data-act="sugOk" data-s="${x.s}">연결</button><button class="more2" data-act="sugNo" data-s="${x.s}">아니에요</button></span></div>`).join('')}</div>`:'')+(wt.length?wt.map(x=>`<p class="blk-p">${esc(x.txt)}</p>`).join(''):'')+`<p class="t1">우리 아이</p><div class="clist" id="kidlist">${GUARD.cur.kids.map(k=>`<div class="crow"><span class="ct"><b>${esc(KIDS[k].name)}</b><span>초${esc(KIDS[k].grade)}</span></span>${typeof kidEditBtn==='function'?kidEditBtn(k):''}</div>`).join('')}</div><p class="t1 u-mt16">학원 연결 관리</p><p class="sub">해제하면 이 폰의 보호자·아이 화면에서 바로 빠져요. 기록은 학원에 보관돼요.</p><div class="card list u-mt10">${L.map(s=>`<div class="it"><div class="tx"><b>${esc(KIDS[ST[s].kid].name)} · ${esc(acOf(s).name)}</b><p class="sub">${ST[s].link==='active'?'연결됨':'학원 확인 중'}</p></div><button class="btn u-p0-12" data-act="unlinkAsk" data-s="${s}">${ST[s].link==='pending'?'요청 취소':'연결 해제'}</button></div>`).join('')||'<p class="sub">연결된 학원이 없어요</p>'}</div>`+
+ return (sg.length?`<p class="t1">학원이 등록한 우리 아이</p><p class="sub">보호자 연락처가 같아요. 맞으면 연결해요 · 같은 아이는 하나로 합쳐져요</p><div class="clist" id="sugs">${sg.map(x=>`<div class="crow"><span class="ct"><b>${esc(x.name)} · 초${x.grade}</b><span>${esc(x.ac)}${x.k?' · '+esc(KIDS[x.k].name)+'에 합쳐요':' · 새 아이로 추가'}</span></span><span class="cv"><button class="more2" data-act="sugOk" data-s="${x.s}">연결</button><button class="more2" data-act="sugNo" data-s="${x.s}">아니에요</button></span></div>`).join('')}</div>`:'')+(wt.length?wt.map(x=>`<p class="blk-p">${esc(x.txt)}</p>`).join(''):'')+`<p class="t1">우리 아이</p><div class="clist" id="kidlist">${GUARD.cur.kids.map(k=>`<div class="crow"><span class="ct"><b>${esc(KIDS[k].name)}</b><span>초${esc(KIDS[k].grade)}</span></span>${typeof kidEditBtn==='function'?kidEditBtn(k):''}</div>`).join('')}</div><div class="card u-mt10" id="famcode"><b>아이 로그인 가족 코드 <span class="famcode-v">${esc(famCodeOf(S.who.id))}</span></b><p class="sub">아이가 처음 쓰는 기기에서 가족 코드 · 이름 · 숫자 4자리로 들어가요. 한 번 들어간 기기는 가족을 기억해요.</p></div><p class="t1 u-mt16">학원 연결 관리</p><p class="sub">해제하면 이 폰의 보호자·아이 화면에서 바로 빠져요. 기록은 학원에 보관돼요.</p><div class="card list u-mt10">${L.map(s=>`<div class="it"><div class="tx"><b>${esc(KIDS[ST[s].kid].name)} · ${esc(acOf(s).name)}</b><p class="sub">${ST[s].link==='active'?'연결됨':'학원 확인 중'}</p></div><button class="btn u-p0-12" data-act="unlinkAsk" data-s="${s}">${ST[s].link==='pending'?'요청 취소':'연결 해제'}</button></div>`).join('')||'<p class="sub">연결된 학원이 없어요</p>'}</div>`+
  `<div class="card u-mt10"><div class="u-dflex-aicenter-g8"><div class="u-fx1"><b>가족 가능 시간 공유</b><p class="sub">보강·시간 변경·상담 시간을 정할 때 학원에 '겹침 있음/없음'만 알려요. 다른 학원 이름·일정은 전달하지 않아요.</p></div><button class="btn u-p0-12" data-act="famShare" aria-pressed="${!!g.share}">${g.share?'켜짐':'꺼짐'}</button></div></div>`}
 ACT.famShare=()=>{need(S.who.role==='parent');const g=GU[S.who.id];g.share=!g.share;S.sheet='links';S.toast=g.share?'가족 시간 공유를 켰어요':'가족 시간 공유를 껐어요'};
 ACT.unlinkAsk=d=>{need(can(S.who,'unlink',d.s));S.ulS=d.s;S.sheet='unlink'};
@@ -2889,14 +3159,16 @@ function histSync(){if(S.noSave)return;try{const st={who:S.who,tab:S.tab,kid:S.k
 let _guard=false,_exitAt=0;
 window.addEventListener('popstate',()=>{if(!S.who||viewTok())return;if(!navDepth()){if(Date.now()-_exitAt<2000){_guard=false;history.back();return}_exitAt=Date.now();try{history.pushState(history.state,'')}catch(e){}S.toast='한 번 더 누르면 앱이 닫혀요';render();return}if(S.menu)S.menu=false;else if(S.sheet){recKeep();S.sheet=null;S.recDraft=null;S.mkConf=null}else if(S.stack.length){S.stack.pop();S.seg=S.stack.at(-1)?.seg||'개요'}else if(S.tab){S.tab=0;S.cf=null}S.toast='';_nd=navDepth();render()});
 /* Top5-1: 로그아웃(역할 고르기)·계정 바꾸기(같은 역할 계정 목록) 공통 정리 */
-const logoutTo=step=>{S.who=null;S.kidLock=null;S.step=step;S.join=false;S.menu=false;S.stack=[];S.sheet=null;S.loginErr='';S.loginLid=''};
+const logoutTo=step=>{S.who=null;S.kidLock=null;S.step=step;S.join=false;S.signup=false;S.kidCands=null;S.menu=false;S.stack=[];S.sheet=null;S.loginErr='';S.loginLid='';sessPut()};
 ACT.switchAcct=()=>{need(!S.kidLock);logoutTo(1)/* 같은 역할 계정 목록으로 바로 */};
 const whoOk=w=>!!w&&(w.role==='parent'?!!GU[w.id]:w.role==='kid'?!!KIDS[w.id]:!!(STAFF[w.id]&&STAFF[w.id].role===w.role));
 /* C8-77: 개발 안내는 개발 주소에서만 */if(DEV&&$('devnote')){$('devnote').hidden=false;$('devnote').textContent=' · 처음 상태로는 계정 메뉴 → 시제품 데이터 초기화'}
-S.offline=!navigator.onLine;load();
+S.offline=!navigator.onLine;
+if(!syncBoot()){load();
 {let hs=null;try{hs=localStorage.getItem(STORE_KEY)?history.state:null}catch(e){}if(hs&&whoOk(hs.who)){S.who=hs.who;S.pick=hs.who.role;S.tab=hs.tab||0;S.kidLock=hs.lock&&GU[hs.lock.fam]?hs.lock:null;if(hs.who.role==='parent'){S.kid=GU[hs.who.id].kids.includes(hs.kid)?hs.kid:GU[hs.who.id].kids[0];S.fam=!!hs.fam}_nd=navDepth()}
  /* 아이 모드 잠금은 주소·히스토리와 상관없이 유지(이 폰 저장값) */
  const lk=Object.entries(GU).find(([,g])=>g.lock&&KIDS[g.lock.kid]&&g.kids.includes(g.lock.kid));if(lk&&!viewTok()){S.who={role:'kid',id:lk[1].lock.kid};S.pick='kid';S.kidLock={fam:lk[0]};S.tab=0;S.stack=[];_nd=navDepth()}}
+}
 window.addEventListener('hashchange',()=>{if(/^#view=/.test(location.hash)||viewTok()===null)render()});
 window.addEventListener('offline',()=>{S.offline=true;render()});window.addEventListener('online',()=>{S.offline=false;S.toast='다시 연결됐어요';render()});
 render();
